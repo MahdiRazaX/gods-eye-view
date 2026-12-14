@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  claimPoint,
   claimsWithin,
   normalizeRansomCountry,
   parseRansomVictim,
   parseRansomVictims,
+  publishedDomain,
   ransomMarkerPixelSize,
   ransomMonths,
   summarizeRansomClaims,
@@ -37,11 +39,11 @@ test('a victim row keeps only the list fields', () => {
   assert.equal(claim.group, 'LockBit');
   assert.equal(claim.victim, 'Northwind Clinic');
   assert.equal(claim.postedAt, Date.parse(leak.discovered));
+  assert.equal(claim.domain, 'northwind.example');
   const packed = JSON.stringify(claim);
   for (const secret of [
     'SECRET LEAK',
     '.onion',
-    'northwind.example',
     'images.ransomware.live',
     'news.example',
     'a@example.com',
@@ -140,6 +142,18 @@ test('claims older than the keep window are dropped', () => {
     },
   ]);
   assert.equal(claimsWithin(claims, NOW).length, 1);
+});
+
+test('an onion address is not a website, and two claims in one country do not share a point', () => {
+  assert.equal(publishedDomain('http://lockbit.onion'), '');
+  assert.equal(publishedDomain('https://www.ransomware.live/id/abc'), '');
+  const first = claimPoint('US', 'us1');
+  const second = claimPoint('US', 'us2');
+  assert.equal(first.countryLevel, true);
+  assert.notEqual(
+    `${first.lat.toFixed(3)},${first.lon.toFixed(3)}`,
+    `${second.lat.toFixed(3)},${second.lon.toFixed(3)}`,
+  );
 });
 
 test('a quiet country stays smaller than a busy one', () => {

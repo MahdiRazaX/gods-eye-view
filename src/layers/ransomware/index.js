@@ -7,6 +7,7 @@ import {
   DEFAULT_RANSOM_WINDOW,
   RANSOM_WINDOWS,
   normalizeRansomSector,
+  claimPoint,
   ransomMarkerPixelSize,
   summarizeRansomClaims,
 } from './records.js';
@@ -24,6 +25,9 @@ const SET_ID = 'ransomware-victims:dots';
 const UNAVAILABLE = msg('Ransomware claims are unavailable right now');
 const CAVEAT = msg(
   "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live",
+);
+const PLACED = msg(
+  'No city was published. This dot is spread inside the country so claims do not sit on one point.',
 );
 
 const DOT =
@@ -115,6 +119,7 @@ export function createRansomwareVictimsLayer({
   let _sector = 'all';
   let _country = '';
   let _reveal = '';
+  let _card = null;
   let _signature = '';
   let _pulse = 1;
   let _stopPulse = null;
@@ -158,24 +163,144 @@ export function createRansomwareVictimsLayer({
     _stopPulse = scheduleFrame(tick);
   }
 
+  function claimById(id) {
+    return summary().claims.find((claim) => claim.id === id) || null;
+  }
+
   function _markerItems() {
     const view = summary();
     const items = new Map();
-    for (const row of view.countries) {
-      const size = ransomMarkerPixelSize(row.count);
-      const selected = row.country === _country;
-      items.set(`${PICK_PREFIX}${row.country}`, {
-        id: `${PICK_PREFIX}${row.country}`,
-        pos: fromDegrees(row.lon, row.lat),
+    for (const claim of view.claims) {
+      const point = claimPoint(claim.country, claim.id);
+      if (!point) continue;
+      const selected = claim.id === _reveal;
+      const size = selected ? 28 : 18;
+      items.set(`${PICK_PREFIX}${claim.id}`, {
+        id: `${PICK_PREFIX}${claim.id}`,
+        pos: fromDegrees(point.lon, point.lat),
         image: { svg: selected ? DOT_ON : DOT },
         size: [size, size],
         scale: _pulse,
         height: 'absolute',
         disableDepthTest: Number.POSITIVE_INFINITY,
         show: true,
+        meta: { countryLevel: true },
       });
     }
     return items;
+  }
+
+  function showCard(id) {
+    const doc = globalThis.document;
+    if (!doc?.body) return;
+    const view = summary();
+    const claim = view.claims.find((item) => item.id === id) || null;
+    if (!_enabled || !claim) {
+      _card?.remove();
+      _card = null;
+      return;
+    }
+    const siblings = view.claims.filter(
+      (item) => item.country === claim.country,
+    );
+    const index = Math.max(
+      0,
+      siblings.findIndex((item) => item.id === claim.id),
+    );
+    if (!_card) {
+      _card = doc.createElement('div');
+      _card.id = 'ransom-victim-card';
+      _card.setAttribute('role', 'dialog');
+      doc.body.append(_card);
+    }
+    const narrow = (globalThis.innerWidth || 1200) < 760;
+    _card.style.cssText = [
+      'position:fixed',
+      'z-index:40',
+      narrow ? 'left:12px' : 'left:400px',
+      narrow ? 'right:12px' : 'right:auto',
+      narrow ? 'top:56px' : 'top:72px',
+      narrow ? 'width:auto' : 'width:min(360px,calc(100vw - 24px))',
+      'max-height:min(72vh,540px)',
+      'overflow:auto',
+      'padding:14px 16px',
+      'border-radius:12px',
+      'border:1px solid rgba(199,62,58,.85)',
+      'background:rgba(8,14,24,.94)',
+      'color:#e7eef8',
+      'font:13px/1.45 system-ui,sans-serif',
+    ].join(';');
+    _card.replaceChildren();
+    const title = doc.createElement('strong');
+    title.textContent = claim.victim || t('Unnamed organisation');
+    _card.append(title);
+    const lines = [
+      `${t('Sector')}: ${claim.sector}`,
+      `${t('Date claimed')}: ${postedLabel(claim.postedAt)}`,
+      `${t('Group')}: ${claim.group}`,
+      `${t('Country')}: ${countryLabel(claim.country)}`,
+    ];
+    if (claim.domain) lines.push(`${t('Website')}: ${claim.domain}`);
+    for (const text of lines) {
+      const row = doc.createElement('p');
+      row.style.margin = '0 0 6px';
+      row.textContent = text;
+      _card.append(row);
+    }
+    const placed = doc.createElement('p');
+    placed.style.margin = '0 0 6px';
+    placed.textContent = t(PLACED);
+    _card.append(placed);
+    const caveat = doc.createElement('p');
+    caveat.style.margin = '0 0 8px';
+    caveat.textContent = t(CAVEAT);
+    _card.append(caveat);
+    if (siblings.length > 1) {
+      const step = doc.createElement('p');
+      step.style.margin = '0 0 8px';
+      step.textContent = t('{n} of {total} in {country}', {
+        n: String(index + 1),
+        total: String(siblings.length),
+        country: countryLabel(claim.country),
+      });
+      _card.append(step);
+      const controls = doc.createElement('div');
+      for (const [label, delta] of [
+        [t('Previous claim'), -1],
+        [t('Next claim'), 1],
+      ]) {
+        const control = doc.createElement('div');
+        control.setAttribute('role', 'button');
+        control.tabIndex = 0;
+        control.textContent = label;
+        control.style.cssText =
+          'display:inline-block;margin:0 8px 0 0;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer';
+        const go = () => {
+          const next =
+            siblings[(index + delta + siblings.length) % siblings.length];
+          _reveal = next.id;
+          _country = next.country;
+          _signature = '';
+          paint();
+          showCard(next.id);
+          notify();
+        };
+        control.addEventListener('click', go);
+        control.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') go();
+        });
+        controls.append(control);
+      }
+      _card.append(controls);
+    }
+    const link = doc.createElement('a');
+    link.href = 'https://www.ransomware.live/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = t('Open ransomware.live');
+    link.style.display = 'block';
+    link.style.marginTop = '8px';
+    _card.append(link);
   }
 
   function paint() {
@@ -190,11 +315,10 @@ export function createRansomwareVictimsLayer({
     render();
   }
 
-  function pickedCountry(pickId) {
+  function pickedClaim(pickId) {
     if (typeof pickId !== 'string' || !pickId.startsWith(PICK_PREFIX))
-      return '';
-    const code = pickId.slice(PICK_PREFIX.length);
-    return summary().countries.some((row) => row.country === code) ? code : '';
+      return null;
+    return claimById(pickId.slice(PICK_PREFIX.length));
   }
 
   function installClick() {
@@ -215,12 +339,14 @@ export function createRansomwareVictimsLayer({
       if (pointer && !pointer.isPointerFree()) return;
       const picked = click.topHit;
       const pickId = picked ? (picking.resolvePickId(picked) ?? null) : null;
-      const code = pickedCountry(pickId);
-      if (code) {
-        _country = _country === code ? '' : code;
-        _reveal = '';
+      const claim = pickedClaim(pickId);
+      if (claim) {
+        const same = _reveal === claim.id;
+        _reveal = same ? '' : claim.id;
+        _country = same ? '' : claim.country;
         _signature = '';
         paint();
+        showCard(_reveal);
         notify();
         return;
       }
@@ -275,6 +401,8 @@ export function createRansomwareVictimsLayer({
       _request?.abort();
       _request = null;
       if (_markers) _markers.show = false;
+      _card?.remove();
+      _card = null;
       removeClick();
       stopPulse();
       render();
@@ -369,11 +497,14 @@ export function createRansomwareVictimsLayer({
       if (Object.hasOwn(params, 'reveal')) {
         const id = typeof params.reveal === 'string' ? params.reveal : '';
         _reveal = _reveal === id ? '' : id;
+        const claim = claimById(_reveal);
+        if (claim) _country = claim.country;
       }
       const visible = new Set(summary().claims.map((claim) => claim.id));
       if (_reveal && !visible.has(_reveal)) _reveal = '';
       _signature = '';
       paint();
+      showCard(_reveal);
       notify();
       return true;
     },

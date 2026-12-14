@@ -1,3 +1,4 @@
+import '../../testSupport/registerDom.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bindFakeDraw } from '../../testSupport/fakeDrawPort.mjs';
@@ -93,10 +94,10 @@ test('dots grow with the number of claims, and names stay hidden until a row is 
   layer.enable();
   assert.equal(await layer.update(), true);
   const dots = draw.set('ransomware-victims:dots');
-  assert.equal(dots.items.size, 2);
-  const us = dots.items.get('ransom:US');
-  const de = dots.items.get('ransom:DE');
-  assert.ok(us.size[0] > de.size[0]);
+  assert.equal(dots.items.size, 3);
+  const first = dots.items.get('ransom:us1');
+  const second = dots.items.get('ransom:us2');
+  assert.notEqual(first.pos.x, second.pos.x);
   const hidden = JSON.stringify(layer.getRowControls());
   assert.equal(hidden.includes('Northwind Clinic'), false);
   assert.equal(hidden.includes('Harbour School'), false);
@@ -104,7 +105,7 @@ test('dots grow with the number of claims, and names stay hidden until a row is 
   assert.match(hidden, /Tap a country/);
   assert.match(hidden, /Some claims had no country/);
 
-  pick('ransom:US');
+  pick('ransom:us1');
   click();
   const open = layer.getRowControls();
   assert.equal(open.list.items.length, 2);
@@ -112,16 +113,23 @@ test('dots grow with the number of claims, and names stay hidden until a row is 
     open.list.items.some((item) => item.text.includes('Northwind')),
     false,
   );
-  assert.match(open.list.items[0].note, /Show name/);
-  layer.setParams({ reveal: open.list.items[0].id });
-  const shown = layer.getRowControls().list.items[0];
+  const shown = open.list.items.find((item) => item.id === 'us1');
   assert.equal(shown.note, 'Northwind Clinic');
+  const card = document.getElementById('ransom-victim-card');
+  assert.match(card.textContent, /Northwind Clinic/);
+  assert.match(card.textContent, /Healthcare/);
+  assert.match(card.textContent, /1 of 2/);
+  assert.match(card.textContent, /No city was published/);
+  assert.match(card.textContent, /unverified claims/i);
+  layer.setParams({ reveal: shown.id });
   assert.equal(
     layer.getRowControls().list.items[1].text.includes('Harbour'),
     false,
   );
-  layer.setParams({ reveal: shown.id });
-  assert.match(layer.getRowControls().list.items[0].note, /Show name/);
+  assert.match(
+    layer.getRowControls().list.items.find((item) => item.id === 'us1').note,
+    /Show name/,
+  );
 
   layer.setParams({ sector: 'education' });
   assert.equal(draw.set('ransomware-victims:dots').items.size, 1);
