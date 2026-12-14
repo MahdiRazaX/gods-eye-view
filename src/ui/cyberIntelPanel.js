@@ -1,5 +1,6 @@
 import { createCyberMarkerImage } from '../layers/cyber/markers.js';
 import { rankKev, severityColor } from '../layers/cyber/kevRank.js';
+import { vendorAdvisoryUrl } from '../layers/cyber/cvePlace.js';
 import { t } from '../i18n/index.js';
 
 const element = (documentRef, tag, className, text) => {
@@ -90,6 +91,8 @@ export class CyberIntelPanel {
     this._wasEnabled = false;
     this._kevFilter = '';
     this._kevSort = 'severity';
+    this._openCve = '';
+    this._cvePlace = null;
     this._kevVisibleCount = 25;
     this._kevResultsOpen = false;
     this._shodanResultsOpen = true;
@@ -108,6 +111,41 @@ export class CyberIntelPanel {
       return;
     layer.setThreatIntelListener((state) => this.render(state));
     this._onBodyClick = (event) => {
+      const cveClose = event.target?.closest?.('[data-cve-close]');
+      if (cveClose) {
+        this._openCve = '';
+        this._cvePlace = null;
+        this._cveCard?.remove();
+        this._cveCard = null;
+        return;
+      }
+      const cveFly = event.target?.closest?.('[data-cve-fly]');
+      if (cveFly) {
+        const item = this._cveItem(this._openCve);
+        void this.layer
+          ?.getThreatIntelState?.()
+          .onLocateCve?.(item?.cveId, { fly: true })
+          .then((place) => {
+            this._cvePlace = place || null;
+            this._renderCveCard();
+          });
+        return;
+      }
+      const kevEntry = event.target?.closest?.('[data-cve-id]');
+      if (kevEntry && !event.target?.closest?.('button, a, summary, input')) {
+        this._openCve = kevEntry.dataset.cveId || '';
+        this._cvePlace = undefined;
+        this._renderCveCard();
+        void this.layer
+          ?.getThreatIntelState?.()
+          .onLocateCve?.(this._openCve)
+          .then((place) => {
+            if (this._openCve !== kevEntry.dataset.cveId) return;
+            this._cvePlace = place || null;
+            this._renderCveCard();
+          });
+        return;
+      }
       const kevSort = event.target?.closest?.('[data-kev-sort]');
       if (kevSort) {
         const sort = kevSort.dataset.kevSort;
@@ -605,6 +643,153 @@ export class CyberIntelPanel {
     return section;
   }
 
+  _cveItem(cveId) {
+    const rows = this._lastState?.kevSnapshot?.vulnerabilities || [];
+    const ranked = rankKev(
+      rows,
+      this._lastState?.kevScores || {},
+      this._kevSort,
+    );
+    return ranked.find((item) => item.cveId === cveId) || null;
+  }
+
+  _renderCveCard() {
+    const doc = this.document;
+    const item = this._cveItem(this._openCve);
+    if (!doc?.body || !item) {
+      this._cveCard?.remove();
+      this._cveCard = null;
+      return;
+    }
+    if (!this._cveCard) {
+      this._cveCard = doc.createElement('div');
+      this._cveCard.id = 'cve-detail-card';
+      this._cveCard.setAttribute('role', 'dialog');
+      this._cveCard.addEventListener('click', (event) =>
+        this._onBodyClick?.(event),
+      );
+      doc.body.append(this._cveCard);
+    }
+    const narrow = (globalThis.innerWidth || 1200) < 760;
+    this._cveCard.style.cssText = [
+      'position:fixed',
+      'z-index:40',
+      narrow ? 'left:12px' : 'left:400px',
+      narrow ? 'right:12px' : 'right:auto',
+      narrow ? 'top:56px' : 'top:72px',
+      narrow ? 'width:auto' : 'width:min(380px,calc(100vw - 24px))',
+      'max-height:min(72vh,560px)',
+      'overflow:auto',
+      'padding:14px 16px',
+      'border-radius:12px',
+      'border:1px solid rgba(255,255,255,.16)',
+      'background:rgba(8,14,24,.94)',
+      'color:#e7eef8',
+      'font:13px/1.45 system-ui,sans-serif',
+    ].join(';');
+    const card = this._cveCard;
+    card.replaceChildren();
+    const close = doc.createElement('div');
+    close.dataset.cveClose = 'true';
+    close.setAttribute('role', 'button');
+    close.tabIndex = 0;
+    close.textContent = t('Close');
+    close.style.cssText = 'float:right;cursor:pointer';
+    card.append(close);
+    if (item.severity) {
+      const chip = doc.createElement('span');
+      chip.textContent = item.severity;
+      chip.style.color = severityColor(item.severity);
+      chip.style.fontWeight = '700';
+      card.append(chip);
+    }
+    const title = doc.createElement('strong');
+    title.style.display = 'block';
+    title.textContent = item.cveId;
+    card.append(title);
+    const product = doc.createElement('p');
+    product.style.margin = '6px 0';
+    product.textContent = `${item.vendor} · ${item.product}`;
+    card.append(product);
+    const description = doc.createElement('p');
+    description.style.margin = '0 0 8px';
+    description.textContent = item.shortDescription;
+    card.append(description);
+    const scores = doc.createElement('p');
+    scores.style.margin = '0 0 6px';
+    scores.textContent = [
+      item.cvss != null
+        ? t('CVSS {score}', { score: Number(item.cvss).toFixed(1) })
+        : t('No CVSS score published yet'),
+      item.epss != null
+        ? `${t('Exploit odds')} ${(Number(item.epss) * 100).toFixed(1)}%`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    card.append(scores);
+    const dates = doc.createElement('p');
+    dates.style.margin = '0 0 6px';
+    dates.textContent = t('Added {added}. CISA due date {due}.', {
+      added: item.dateAdded,
+      due: item.dueDate,
+    });
+    card.append(dates);
+    const ransom = doc.createElement('p');
+    ransom.style.margin = '0 0 8px';
+    ransom.textContent = t('Known ransomware use: {flag}', {
+      flag: item.ransomware,
+    });
+    card.append(ransom);
+    const nvd = doc.createElement('a');
+    nvd.href = `https://nvd.nist.gov/vuln/detail/${item.cveId}`;
+    nvd.target = '_blank';
+    nvd.rel = 'noopener noreferrer';
+    nvd.textContent = t('Open the NVD page');
+    nvd.style.display = 'block';
+    card.append(nvd);
+    const vendor = vendorAdvisoryUrl(item);
+    if (vendor) {
+      const fix = doc.createElement('a');
+      fix.href = vendor;
+      fix.target = '_blank';
+      fix.rel = 'noopener noreferrer';
+      fix.textContent = t('Open the vendor advisory');
+      fix.style.display = 'block';
+      card.append(fix);
+    } else {
+      const missing = doc.createElement('p');
+      missing.style.margin = '6px 0';
+      missing.textContent = t(
+        'CISA did not publish a separate link to the vendor fix.',
+      );
+      card.append(missing);
+    }
+    const placeNote = doc.createElement('p');
+    placeNote.style.margin = '8px 0';
+    if (this._cvePlace) {
+      placeNote.textContent = t(
+        'A CISA industrial-control advisory names this vulnerability and {name}. That is not proof the site was attacked.',
+        { name: this._cvePlace.name },
+      );
+      card.append(placeNote);
+      const fly = doc.createElement('div');
+      fly.dataset.cveFly = 'true';
+      fly.setAttribute('role', 'button');
+      fly.tabIndex = 0;
+      fly.textContent = t('Fly to on map');
+      fly.style.cssText =
+        'display:inline-block;margin-top:4px;padding:6px 10px;border-radius:8px;background:#c73e3a;cursor:pointer';
+      card.append(fly);
+    } else {
+      placeNote.textContent =
+        this._cvePlace === undefined
+          ? t('Checking whether a published source gives this a place…')
+          : t('This vulnerability has no published location.');
+      card.append(placeNote);
+    }
+  }
+
   _renderKevCatalog(state) {
     const section = element(this.document, 'section', 'cyber-intel-provider');
     const heading = element(
@@ -711,6 +896,7 @@ export class CyberIntelPanel {
     );
     for (const item of ranked.slice(0, this._kevVisibleCount)) {
       const card = element(this.document, 'article', 'cyber-kev-entry');
+      card.dataset.cveId = item.cveId;
       const title = element(this.document, 'div', 'cyber-kev-entry-heading');
       if (item.severity) {
         const chip = element(
@@ -1988,6 +2174,8 @@ export class CyberIntelPanel {
     this._onLegendClick = null;
     this._onThreatSummaryClick = null;
     this._onDevicePopupClick = null;
+    this._cveCard?.remove();
+    this._cveCard = null;
     this.layer?.setThreatIntelListener?.(null);
     this.layer = null;
     this.body?.replaceChildren();

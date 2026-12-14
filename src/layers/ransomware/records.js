@@ -132,7 +132,63 @@ export function parseRansomVictim(raw) {
     sector,
     group,
     victim,
+    domain: publishedDomain(raw.domain || raw.website),
   };
+}
+
+/**
+ * A public website hostname the feed published. Onion addresses, leak pages
+ * and the directory's own pages are dropped. Nothing is guessed from the name.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function publishedDomain(value) {
+  const text = String(value ?? '').trim();
+  if (!text || EMAIL.test(text)) return '';
+  let host = text;
+  try {
+    host = new URL(text.includes('://') ? text : `https://${text}`).hostname;
+  } catch {
+    return '';
+  }
+  host = host.replace(/^www\./, '').toLowerCase();
+  if (
+    !host ||
+    host.endsWith('.onion') ||
+    host === 'ransomware.live' ||
+    host.endsWith('.ransomware.live') ||
+    !/^[a-z0-9.-]+\.[a-z]{2,24}$/.test(host)
+  )
+    return '';
+  return host.slice(0, 80);
+}
+
+/**
+ * A point near the country centre, different for each claim. The feed does
+ * not publish a city, so this is still only the country.
+ * @param {string} country
+ * @param {string} id
+ */
+export function claimPoint(country, id) {
+  const centre = ransomCountryCentre(country);
+  if (!centre) return null;
+  let hash = 2166136261;
+  const text = String(id || '');
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const n = hash >>> 0;
+  const angle = ((n % 360) * Math.PI) / 180;
+  const radius = 0.28 + ((n >>> 9) % 70) / 100;
+  const lat = Math.max(
+    -85,
+    Math.min(85, centre.lat + Math.cos(angle) * radius * 0.6),
+  );
+  let lon = centre.lon + Math.sin(angle) * radius;
+  if (lon > 180) lon -= 360;
+  if (lon < -180) lon += 360;
+  return { lat, lon, countryLevel: true };
 }
 
 function victimRows(payload) {
@@ -171,6 +227,7 @@ export function parseRansomVictims(payload) {
           activity: row.sector,
           group: row.group,
           victim: row.victim,
+          domain: row.domain,
         })
       : parseRansomVictim(row);
     if (!claim) {

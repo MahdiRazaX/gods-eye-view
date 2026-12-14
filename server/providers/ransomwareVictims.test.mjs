@@ -105,13 +105,13 @@ test('a Pro key is sent as a header, and leak text never leaves the proxy', asyn
   assert.equal(first.body.claims.length, 1);
   assert.equal(first.body.claims[0].victim, 'Northwind Clinic');
   assert.equal(first.body.claims[0].country, 'US');
+  assert.equal(first.body.claims[0].domain, 'northwind.example');
   assert.equal(first.body.unplaced, 1);
   assert.equal(first.body.stale, false);
   const packed = JSON.stringify(first.body);
   for (const secret of [
     LEAK,
     '.onion',
-    'northwind.example',
     SECRET,
     'boss@example.com',
   ])

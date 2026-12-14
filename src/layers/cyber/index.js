@@ -5,6 +5,7 @@ import { spriteDrawOrder } from '../../data/spriteOrder.js';
 import { drawOf, findCamera } from '../../render/rendererOf.js';
 import { createCyberMarkerImage } from './markers.js';
 import { rankKev } from './kevRank.js';
+import { cveMapPlace } from './cvePlace.js';
 
 const RADAR_SOURCE = 'cloudflare-radar';
 const DSHIELD_SOURCE = 'dshield';
@@ -1178,6 +1179,33 @@ export function createCyberLayer({
         selectedIoda: selectedIoda ? { ...selectedIoda } : null,
         kevSnapshot: kev,
         kevScores: Object.fromEntries(kevScores),
+        onLocateCve: async (cveId, { fly = false } = {}) => {
+          try {
+            const sitesResponse = await fetch(
+              '/api/ot-sites?west=-180&south=-60&east=180&north=75',
+            );
+            const sitesPayload = sitesResponse.ok
+              ? await sitesResponse.json()
+              : {};
+            const place = cveMapPlace(cveId, {
+              advisories: sitesPayload.advisories,
+              sites: sitesPayload.sites,
+            });
+            if (!place) return null;
+            if (fly)
+              findCamera(viewer)?.flyTo?.(
+                {
+                  lon: place.longitude,
+                  lat: place.latitude,
+                  height: 80_000,
+                },
+                { durationS: 1.6 },
+              );
+            return place;
+          } catch {
+            return null;
+          }
+        },
         kevError,
         kevLoading: loading,
         enrichmentResults: Object.fromEntries(enrichmentResults),

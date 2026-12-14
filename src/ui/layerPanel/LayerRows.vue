@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUpdate } from 'vue';
+import { onBeforeUnmount, onBeforeUpdate } from 'vue';
 import { retainedRowPanelId } from './rowPanelPlacement.js';
 import RailChips from '../rail/RailChips.vue';
 import RailRowList from '../rail/RailRowList.vue';
@@ -24,6 +24,62 @@ const props = defineProps({
   onSlider: { type: Function, default: () => {} },
   onRange: { type: Function, default: () => {} },
 });
+
+const TIP_LIMIT = 80;
+let infoTip = null;
+
+function hideInfoTip() {
+  infoTip?.remove();
+  infoTip = null;
+}
+
+/** Long explanations use a tip that stays inside the screen. Short ones keep the native title. */
+function infoTitle(title) {
+  const text = String(title || '');
+  return text.length > TIP_LIMIT ? undefined : text || undefined;
+}
+
+function showInfoTip(event, title) {
+  const text = String(title || '');
+  hideInfoTip();
+  if (text.length <= TIP_LIMIT) return;
+  const doc = globalThis.document;
+  if (!doc?.body) return;
+  const tip = doc.createElement('div');
+  tip.className = 'data-info-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.textContent = text;
+  tip.style.cssText = [
+    'position:fixed',
+    'z-index:80',
+    'max-width:min(320px,calc(100vw - 16px))',
+    'padding:8px 10px',
+    'border-radius:8px',
+    'background:#f4f7fb',
+    'color:#1c2430',
+    'font:12px/1.4 system-ui,sans-serif',
+    'box-shadow:0 8px 24px rgba(0,0,0,.28)',
+    'pointer-events:none',
+  ].join(';');
+  doc.body.append(tip);
+  const anchor = event.currentTarget.getBoundingClientRect();
+  const box = tip.getBoundingClientRect();
+  const margin = 8;
+  const viewW = globalThis.innerWidth || doc.documentElement.clientWidth;
+  const viewH = globalThis.innerHeight || doc.documentElement.clientHeight;
+  let left = anchor.left;
+  let top = anchor.bottom + 6;
+  if (left + box.width > viewW - margin)
+    left = Math.max(margin, viewW - margin - box.width);
+  if (left < margin) left = margin;
+  if (top + box.height > viewH - margin)
+    top = Math.max(margin, anchor.top - box.height - 6);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+  infoTip = tip;
+}
+
+onBeforeUnmount(hideInfoTip);
 
 function rowPanel(item) {
   return (
@@ -174,8 +230,10 @@ onBeforeUpdate(() => {
           ><div
             v-if="item.controls.info"
             class="data-toggle-controls-info"
-            :title="item.controls.info.title"
+            :title="infoTitle(item.controls.info.title)"
             :hidden="!item.controls.info.text"
+            @pointerenter="showInfoTip($event, item.controls.info.title)"
+            @pointerleave="hideInfoTip"
             >{{ item.controls.info.text }}</div
           ><div
             v-if="item.controls.alert != null"
