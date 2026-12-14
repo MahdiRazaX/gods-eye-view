@@ -3,12 +3,86 @@ import { rankKev, severityColor } from '../layers/cyber/kevRank.js';
 import { vendorAdvisoryUrl } from '../layers/cyber/cvePlace.js';
 import { t } from '../i18n/index.js';
 
+/** Turn a bare year-number into a CVE id, and trim the rest. */
+export function normalizeLookup(raw) {
+  const text = String(raw ?? '')
+    .trim()
+    .replace(/\s+/g, '');
+  if (!text) return null;
+  if (/^cve-\d{4}-\d{4,}$/i.test(text))
+    return { value: text.toUpperCase(), kind: 'CVE' };
+  if (/^\d{4}-\d{4,}$/.test(text)) return { value: `CVE-${text}`, kind: 'CVE' };
+  if (/^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})$/i.test(text))
+    return { value: text.toLowerCase(), kind: 'hash' };
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(text) || text.includes(':'))
+    return { value: text, kind: 'ip' };
+  if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(text))
+    return { value: text.toLowerCase(), kind: 'domain' };
+  return { value: text, kind: 'text' };
+}
+
+/** One decimal at most, so 22.690995% does not fill the card. */
+export function formatShare(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return null;
+  return String(Math.round(number * 10) / 10);
+}
+
+/** A short local date and time, using the viewer's timezone. */
+export function formatClock(value) {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return '';
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(time);
+  } catch {
+    return '';
+  }
+}
+
+/** Relative time plus a short local date, using the viewer's timezone. */
+export function formatWhen(value, now = Date.now()) {
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return '';
+  const minutes = Math.round((now - time) / 60_000);
+  let relative = 'just now';
+  if (minutes >= 1 && minutes < 60) relative = `${minutes} min ago`;
+  else if (minutes >= 60 && minutes < 60 * 24)
+    relative = `${Math.round(minutes / 60)} hr ago`;
+  else if (minutes >= 60 * 24)
+    relative = `${Math.round(minutes / 1440)} days ago`;
+  else if (minutes <= -1) relative = `in ${Math.abs(minutes)} min`;
+  let clock = '';
+  try {
+    clock = new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(time);
+  } catch {
+    clock = '';
+  }
+  return clock ? `${relative} · ${clock}` : relative;
+}
+
 const element = (documentRef, tag, className, text) => {
   const node = documentRef.createElement(tag);
   if (className) node.className = className;
   if (text != null) node.textContent = String(text);
   return node;
 };
+
+function plainError(error) {
+  const text = String(error || '');
+  if (/abort|without reason|failed to fetch|networkerror/i.test(text))
+    return 'That feed did not finish loading.';
+  return text;
+}
 
 function kevMatchesForRecord(record, snapshot) {
   const byCve = new Map(
@@ -33,7 +107,7 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   const style = documentRef.createElement('style');
   style.id = 'cyber-intel-style';
   style.textContent =
-    '#cyber-intel-panel,#cyber-intel-legend-panel,#cyber-threat-summary-panel{position:fixed;z-index:24;box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:34vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.92);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}#cyber-intel-panel{left:12px;bottom:12px}#cyber-threat-summary-panel{left:12px;bottom:36vh}#cyber-intel-legend-panel{left:384px;bottom:12px}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:46vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.96);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}';
+    '#cyber-intel-panel{position:fixed;z-index:24;box-sizing:border-box;top:118px;left:392px;right:auto;bottom:168px;width:min(400px,calc(100vw - 408px));max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:12px 14px;border:1px solid rgba(158,203,255,.28);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);background:#101826;color:#e7eef8;font:13px/1.4 system-ui,sans-serif}#cyber-intel-body{overflow:auto;min-height:0;flex:1}#cyber-threat-summary-panel,#cyber-intel-legend-panel{position:static;width:auto;max-height:none;margin-top:8px;padding:0;background:transparent;color:inherit}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-tab-bar{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;z-index:2;padding-bottom:8px;background:#101826}#cyber-intel-panel .cyber-tab-bar button{flex:0 0 auto;margin:0;padding:4px 8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:transparent;color:#e7eef8;font:12px/1.2 system-ui,sans-serif;cursor:pointer}#cyber-intel-panel .cyber-tab-bar button[aria-pressed="true"]{background:#1d4e89;border-color:#1d4e89}.cyber-about{margin:6px 0}.cyber-about summary{cursor:pointer;color:#9ecbff}.cyber-intel-detail-row{margin:2px 0}#cyber-intel-legend-panel.cyber-legend-collapsed #cyber-intel-map-legend-content{display:none}#cyber-intel-panel[data-cyber-tab="overview"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="overview"]),#cyber-intel-panel[data-cyber-tab="vulnerabilities"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="vulnerabilities"]),#cyber-intel-panel[data-cyber-tab="outages"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="outages"]),#cyber-intel-panel[data-cyber-tab="attacks"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="attacks"]),#cyber-intel-panel[data-cyber-tab="lookups"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="lookups"]),#cyber-intel-panel[data-cyber-tab="layers"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="layers"]){display:none}#cyber-intel-panel:not([data-cyber-tab="attacks"]) #cyber-threat-summary-panel,#cyber-intel-panel:not([data-cyber-tab="key"]) #cyber-intel-legend-panel{display:none}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:46vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.96);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}@media (max-width:1100px){#cyber-intel-panel{left:8px;width:min(400px,calc(100vw - 16px))}}@media (max-width:760px){#cyber-intel-panel{top:96px;left:8px;right:56px;bottom:auto;width:auto;max-height:46vh}}';
   documentRef.head?.append?.(style);
   const section = (id) => {
     const node = documentRef.createElement('section');
@@ -46,10 +120,13 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   body.id = 'cyber-intel-body';
   panel.append(body);
   const legend = section('cyber-intel-legend-panel');
+  legend.classList.add('cyber-legend-collapsed');
   const legendButton = documentRef.createElement('div');
   legendButton.type = 'button';
   legendButton.dataset.cyberLegendCollapse = 'true';
-  legendButton.textContent = '⌄';
+  legendButton.textContent = '⌃';
+  legendButton.setAttribute('aria-expanded', 'false');
+  legendButton.setAttribute('aria-label', 'Map key'); // i18n-ignore
   const legendContent = documentRef.createElement('div');
   legendContent.id = 'cyber-intel-map-legend-content';
   legend.append(legendButton, legendContent);
@@ -61,7 +138,8 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   const summaryContent = documentRef.createElement('div');
   summaryContent.id = 'cyber-threat-summary-content';
   summary.append(summaryButton, summaryContent);
-  documentRef.body?.append?.(panel, legend, summary);
+  panel.append(legend, summary);
+  documentRef.body?.append?.(panel);
 }
 
 /** Dedicated, provenance-first view for Cyber records without map geometry. */
@@ -99,6 +177,7 @@ export class CyberIntelPanel {
     this._shodanQueryDraft = '';
     this._otxResultsOpen = false;
     this._lastState = null;
+    this._cyberTab = 'overview';
   }
 
   mount(layer) {
@@ -111,6 +190,13 @@ export class CyberIntelPanel {
       return;
     layer.setThreatIntelListener((state) => this.render(state));
     this._onBodyClick = (event) => {
+      const tab = event.target?.closest?.('[data-cyber-tab]');
+      if (tab?.dataset?.cyberTab && !tab.dataset.cveId) {
+        this._cyberTab = tab.dataset.cyberTab;
+        if (this.panel) this.panel.dataset.cyberTab = this._cyberTab;
+        this.render(this._lastState);
+        return;
+      }
       const cveClose = event.target?.closest?.('[data-cve-close]');
       if (cveClose) {
         this._openCve = '';
@@ -135,6 +221,7 @@ export class CyberIntelPanel {
       if (kevEntry && !event.target?.closest?.('button, a, summary, input')) {
         this._openCve = kevEntry.dataset.cveId || '';
         this._cvePlace = undefined;
+        this.layer?.getThreatIntelState?.().onClearMapSelection?.();
         this._renderCveCard();
         void this.layer
           ?.getThreatIntelState?.()
@@ -314,11 +401,12 @@ export class CyberIntelPanel {
       const otxForm = event.target?.closest?.('[data-otx-search]');
       if (!otxForm) return;
       event.preventDefault();
-      const indicator = otxForm
-        .querySelector('input[name="otx-indicator"]')
-        ?.value?.trim();
-      if (indicator)
-        void layer.getThreatIntelState().onOtxLookup?.(indicator, 'auto');
+      const raw = otxForm.querySelector('input[name="otx-indicator"]')?.value;
+      const parsed = normalizeLookup(raw);
+      if (!parsed) return;
+      const field = otxForm.querySelector('input[name="otx-indicator"]');
+      if (field) field.value = parsed.value;
+      void layer.getThreatIntelState().onOtxLookup?.(parsed.value, 'auto');
     };
     this._onDevicePopupClick = (event) => {
       const otxButton = event.target?.closest?.('[data-otx-lookup]');
@@ -423,7 +511,7 @@ export class CyberIntelPanel {
               result.riot == null ? 'Unknown' : result.riot ? 'Yes' : 'No',
             ],
             ['Organization', result.organization],
-            ['Last seen', result.lastSeen],
+            ['Last seen', formatClock(result.lastSeen) || result.lastSeen],
             ['Details', result.message],
           ];
     for (const [label, value] of rows) {
@@ -460,7 +548,7 @@ export class CyberIntelPanel {
         this.document,
         'p',
         'cyber-intel-attribution',
-        `${result.attribution || provider} · fetched ${result.fetchedAt || 'unknown'}`,
+        `${result.attribution || provider} · ${formatWhen(result.fetchedAt) || 'updated time unknown'}`,
       ),
     );
     return section;
@@ -502,10 +590,7 @@ export class CyberIntelPanel {
     form.append(input, submit);
     section.append(form);
     section.append(
-      element(
-        this.document,
-        'p',
-        'cyber-intel-provenance',
+      this._about(
         'Searches the current globe view (up to a 1,000 km radius). Shows 100 results per page, up to 300. Each additional page may use another query credit. Missing coordinates may use approximate IP geolocation.',
       ),
     );
@@ -809,7 +894,7 @@ export class CyberIntelPanel {
         snapshot
           ? snapshot.stale
             ? 'STALE CACHE'
-            : `UPDATED ${snapshot.fetchedAt}`
+            : formatWhen(snapshot.fetchedAt) || 'Updated'
           : state.kevLoading
             ? 'LOADING'
             : 'UNAVAILABLE',
@@ -984,7 +1069,7 @@ export class CyberIntelPanel {
         this.document,
         'p',
         'cyber-intel-attribution',
-        `${snapshot.attribution} · fetched ${snapshot.fetchedAt}`,
+        `${snapshot.attribution} · ${formatWhen(snapshot.fetchedAt) || snapshot.fetchedAt}`,
       ),
     );
     return section;
@@ -1219,7 +1304,7 @@ export class CyberIntelPanel {
             ],
             [
               'Source',
-              `${selection.attribution} · fetched ${selection.fetchedAt}`,
+              `${selection.attribution} · ${formatWhen(selection.fetchedAt) || selection.fetchedAt}`,
             ],
           ]
         : selection.type === 'shodan-asset'
@@ -1261,7 +1346,7 @@ export class CyberIntelPanel {
                 : []),
               [
                 'Source',
-                `${selection.attribution} · fetched ${selection.fetchedAt}`,
+                `${selection.attribution} · ${formatWhen(selection.fetchedAt) || selection.fetchedAt}`,
               ],
             ]
           : selection.type === 'flow'
@@ -1276,12 +1361,12 @@ export class CyberIntelPanel {
                 ],
                 [
                   'Share',
-                  `${Number.isFinite(selection.share) ? selection.share : 'Unavailable'}% of reported mitigated requests`,
+                  `${formatShare(selection.share) ?? 'Unavailable'}% of reported mitigated requests`,
                 ],
                 ['Rank', selection.rank],
                 [
                   'Window',
-                  `${selection.windowStart || '—'} to ${selection.windowEnd || '—'} UTC`,
+                  `${formatClock(selection.windowStart) || '—'} to ${formatClock(selection.windowEnd) || '—'}`,
                 ],
                 [
                   'Location',
@@ -1297,25 +1382,16 @@ export class CyberIntelPanel {
                   ...(selection.roles || []).map((row) => [
                     `${row.role === 'origin' ? 'Origin' : 'Target'} role`,
                     row.source === 'country aggregate'
-                      ? `${Number.isFinite(row.share) ? `${row.share}%` : 'Share unavailable'} · rank ${row.rank ?? '—'} in country list${row.flowCount ? `; also in ${row.flowCount} displayed pair(s)` : ''}`
+                      ? `${formatShare(row.share) != null ? `${formatShare(row.share)}%` : 'Share unavailable'} · rank ${row.rank ?? '—'} in country list${row.flowCount ? `; also in ${row.flowCount} displayed pair(s)` : ''}`
                       : `${row.flowCount} displayed pair(s); no separate country aggregate share`,
                   ]),
-                  ...(selection.flowRoles?.length
-                    ? [
-                        [
-                          'Displayed flows',
-                          selection.flowRoles
-                            .map(
-                              (row) =>
-                                `${row.role}: ${row.flowName || row.flowId}`,
-                            )
-                            .join('; '),
-                        ],
-                      ]
-                    : []),
+                  ...(selection.flowRoles || []).map((row) => [
+                    'Flow',
+                    `${row.role === 'origin' ? 'From' : 'To'} ${row.flowName || row.flowId}`,
+                  ]),
                   [
                     'Window',
-                    `${selection.windowStart || '—'} to ${selection.windowEnd || '—'} UTC`,
+                    `${formatClock(selection.windowStart) || '—'} to ${formatClock(selection.windowEnd) || '—'}`,
                   ],
                   [
                     'Location',
@@ -1334,11 +1410,11 @@ export class CyberIntelPanel {
                     ],
                     ...selection.roles.map((row) => [
                       `${row.role === 'origin' ? 'Origin' : 'Target'} share / rank`,
-                      `${Number.isFinite(row.share) ? row.share : 'Unavailable'}% / ${row.rank ?? '—'}`,
+                      `${formatShare(row.share) ?? 'Unavailable'}% / ${row.rank ?? '—'}`,
                     ]),
                     [
                       'Window',
-                      `${selection.windowStart || '—'} to ${selection.windowEnd || '—'} UTC`,
+                      `${formatClock(selection.windowStart) || '—'} to ${formatClock(selection.windowEnd) || '—'}`,
                     ],
                     [
                       'Location',
@@ -1358,12 +1434,12 @@ export class CyberIntelPanel {
                     ],
                     [
                       'Share',
-                      `${Number.isFinite(selection.share) ? selection.share : 'Unavailable'}% of reported mitigated requests`,
+                      `${formatShare(selection.share) ?? 'Unavailable'}% of reported mitigated requests`,
                     ],
                     ['Rank', selection.rank],
                     [
                       'Window',
-                      `${selection.windowStart || '—'} to ${selection.windowEnd || '—'} UTC`,
+                      `${formatClock(selection.windowStart) || '—'} to ${formatClock(selection.windowEnd) || '—'}`,
                     ],
                     [
                       'Location',
@@ -1465,7 +1541,12 @@ export class CyberIntelPanel {
     if (provider.id === 'ioda') {
       if (provider.error) {
         section.append(
-          element(this.document, 'p', 'cyber-intel-empty', provider.error),
+          element(
+            this.document,
+            'p',
+            'cyber-intel-empty',
+            plainError(provider.error),
+          ),
         );
       } else if (!provider.events?.length) {
         section.append(
@@ -1484,6 +1565,11 @@ export class CyberIntelPanel {
           this.document,
           'p',
           'cyber-intel-provenance',
+          'Country reference points, not the outage site.',
+        ),
+      );
+      section.append(
+        this._about(
           'IODA detects Internet connectivity disruptions. Events do not establish cause. Globe markers use country reference points, not precise outage locations.',
         ),
       );
@@ -1532,7 +1618,7 @@ export class CyberIntelPanel {
                 this.document,
                 'p',
                 'cyber-kev-meta',
-                `${event.datasource} · ${event.method} · started ${event.startedAt} · ${duration}`,
+                `${event.datasource} · ${event.method} · started ${formatClock(event.startedAt) || event.startedAt} · ${duration}`,
               ),
             );
           }
@@ -1545,23 +1631,25 @@ export class CyberIntelPanel {
           this.document,
           'p',
           'cyber-intel-attribution',
-          `${provider.attribution}${provider.fetchedAt ? ` · fetched ${provider.fetchedAt}` : ''}`,
+          `${provider.attribution}${provider.fetchedAt ? ` · ${formatWhen(provider.fetchedAt)}` : ''}`,
         ),
       );
       return section;
     }
     if (provider.id === 'dshield')
       section.append(
-        element(
-          this.document,
-          'p',
-          'cyber-intel-provenance',
+        this._about(
           'GreyNoise lookups use your Community API allowance. Eligible free accounts currently allow up to 50 weekly searches combined with Visualizer use; limits and eligibility can change.',
         ),
       );
     if (provider.error)
       section.append(
-        element(this.document, 'p', 'cyber-intel-empty', provider.error),
+        element(
+          this.document,
+          'p',
+          'cyber-intel-empty',
+          plainError(provider.error),
+        ),
       );
     else if (!provider.observations?.length && !provider.ports?.length)
       section.append(
@@ -1681,15 +1769,16 @@ export class CyberIntelPanel {
       }
       section.append(list);
     }
-    section.append(
-      element(this.document, 'p', 'cyber-intel-provenance', provider.notice),
-    );
+    if (provider.notice)
+      section.append(
+        element(this.document, 'p', 'cyber-intel-provenance', provider.notice),
+      );
     section.append(
       element(
         this.document,
         'p',
         'cyber-intel-attribution',
-        `${provider.attribution}${provider.fetchedAt ? ` · fetched ${provider.fetchedAt}` : ''}`,
+        `${provider.attribution}${provider.fetchedAt ? ` · ${formatWhen(provider.fetchedAt)}` : ''}`,
       ),
     );
     return section;
@@ -1703,6 +1792,11 @@ export class CyberIntelPanel {
         this.document,
         'p',
         'cyber-intel-provenance',
+        'A match is context, not proof of compromise.',
+      ),
+    );
+    section.append(
+      this._about(
         'Look up an IP, domain, URL, file hash, or CVE. Each lookup sends that indicator to OTX. A match is threat-intelligence context, not proof of compromise; OTX indicators do not create map locations.',
       ),
     );
@@ -1743,7 +1837,7 @@ export class CyberIntelPanel {
       const resultLabel = pending
         ? 'lookup in progress'
         : result?.error
-          ? 'lookup failed'
+          ? 'Could not look that up'
           : `${result.pulseCount} associated pulse${result.pulseCount === 1 ? '' : 's'}`;
       results.append(
         element(
@@ -1765,7 +1859,12 @@ export class CyberIntelPanel {
         );
       else if (result?.error)
         results.append(
-          element(this.document, 'p', 'cyber-intel-empty', result.error),
+          element(
+            this.document,
+            'p',
+            'cyber-intel-empty',
+            'That did not match. A CVE looks like CVE-2025-41688. An IP, a domain, or a file hash works too.',
+          ),
         );
       else if (result) {
         results.append(
@@ -1773,7 +1872,7 @@ export class CyberIntelPanel {
             this.document,
             'p',
             'cyber-intel-provenance',
-            `${result.indicatorTypeLabel} · ${result.indicator} · ${result.pulseCount} associated pulse${result.pulseCount === 1 ? '' : 's'}${result.fetchedAt ? ` · ${result.fetchedAt}` : ''}`,
+            `${result.indicatorTypeLabel} · ${result.indicator} · ${result.pulseCount} associated pulse${result.pulseCount === 1 ? '' : 's'}${result.fetchedAt ? ` · ${formatWhen(result.fetchedAt) || result.fetchedAt}` : ''}`,
           ),
         );
         if (!result.pulses?.length)
@@ -1790,7 +1889,7 @@ export class CyberIntelPanel {
           card.append(element(this.document, 'h4', '', pulse.name));
           const metadata = [
             pulse.author,
-            pulse.modified,
+            formatClock(pulse.modified) || pulse.modified,
             pulse.indicatorCount ? `${pulse.indicatorCount} indicators` : null,
             pulse.tlp,
           ]
@@ -2008,6 +2107,74 @@ export class CyberIntelPanel {
     }
   }
 
+  _inTab(name, node) {
+    const wrap = element(this.document, 'div', 'cyber-tab-panel');
+    wrap.dataset.cyberTabPanel = name;
+    wrap.append(node);
+    return wrap;
+  }
+
+  _about(text) {
+    const details = element(this.document, 'details', 'cyber-about');
+    details.append(element(this.document, 'summary', '', 'About this data'));
+    details.append(element(this.document, 'p', 'cyber-intel-provenance', text));
+    return details;
+  }
+
+  _renderOverview(state) {
+    const section = element(this.document, 'section', 'cyber-intel-provider');
+    section.append(element(this.document, 'h3', '', 'Overview'));
+    const kev = state.kevSnapshot;
+    const rows = [
+      [
+        'Vulnerabilities',
+        kev?.count
+          ? `${kev.count} known exploited${kev.fetchedAt ? ` · ${formatWhen(kev.fetchedAt)}` : ''}`
+          : 'Open the Vulnerabilities tab',
+      ],
+    ];
+    for (const provider of state.nonGeographicProviders || []) {
+      const when = provider.fetchedAt ? formatWhen(provider.fetchedAt) : '';
+      rows.push([
+        provider.label,
+        (provider.error ? plainError(provider.error) : '') ||
+          when ||
+          provider.status ||
+          'Waiting for an update',
+      ]);
+    }
+    if (!rows.some((row) => row[0] === 'IODA Internet Disruptions'))
+      rows.push(['Outages', 'Open the Outages tab']);
+    rows.push(
+      ['Attacks', 'Sources and ports are in the Attacks tab'],
+      ['Lookups', 'Shodan and OTX are in the Lookups tab'],
+      ['Ransomware', 'Open those rows in the Cyber list'],
+    );
+    for (const [label, value] of rows) {
+      const row = element(this.document, 'p', 'cyber-intel-detail-row');
+      row.append(element(this.document, 'strong', '', `${label}: `));
+      row.append(this.document.createTextNode(String(value)));
+      section.append(row);
+    }
+    return section;
+  }
+
+  _renderLayerPointers() {
+    const section = element(this.document, 'section', 'cyber-intel-provider');
+    section.append(
+      element(this.document, 'h3', '', 'Ransomware and infrastructure'),
+    );
+    section.append(
+      element(
+        this.document,
+        'p',
+        'cyber-intel-provenance',
+        'Ransomware victims and critical infrastructure are the other rows in the Cyber list. Turn one on, then tap a dot for its card.',
+      ),
+    );
+    return section;
+  }
+
   render(state) {
     if (!this.panel || !this.body) return;
     const searchInputState = this._captureSearchInputState();
@@ -2035,6 +2202,7 @@ export class CyberIntelPanel {
     }
     this.legendContent?.replaceChildren();
     this.body.replaceChildren();
+    this.panel.dataset.cyberTab = this._cyberTab || 'overview';
     if (!isEnabled) {
       if (this.devicePopup) this.devicePopup.hidden = true;
       return;
@@ -2047,6 +2215,10 @@ export class CyberIntelPanel {
       (state.selectedShodan || state.selectedIoda || isRadarSelection) &&
       this.devicePopup
     ) {
+      this._openCve = '';
+      this._cvePlace = null;
+      this._cveCard?.remove();
+      this._cveCard = null;
       const isIodaSelection = Boolean(state.selectedIoda);
       const mapSelection =
         state.selectedShodan || state.selectedIoda || state.selectedRadar;
@@ -2094,21 +2266,50 @@ export class CyberIntelPanel {
       const point = mapSelection.popupPosition;
       const viewportWidth = globalThis.innerWidth || 1280;
       const viewportHeight = globalThis.innerHeight || 800;
-      const left = Math.min(
-        Math.max(12, (point?.x ?? viewportWidth / 2) + 14),
-        Math.max(12, viewportWidth - 352),
-      );
-      const top = Math.min(
-        Math.max(12, (point?.y ?? viewportHeight / 2) + 14),
-        Math.max(12, viewportHeight - 300),
-      );
+      const narrow = viewportWidth < 760;
+      const left = narrow
+        ? 12
+        : Math.min(
+            Math.max(12, (point?.x ?? 80) + 14),
+            Math.max(12, viewportWidth - 760),
+          );
+      const top = narrow
+        ? 12
+        : Math.min(
+            Math.max(12, (point?.y ?? viewportHeight / 2) + 14),
+            Math.max(12, viewportHeight - 300),
+          );
       this.devicePopup.style.left = `${left}px`;
       this.devicePopup.style.top = `${top}px`;
     } else if (this.devicePopup) this.devicePopup.hidden = true;
 
-    this.body.append(this._renderShodanSearch(state));
-    this.body.append(this._renderKevCatalog(state));
-    this.body.append(this._renderOtxLookup(state));
+    const tabs = element(this.document, 'div', 'cyber-tab-bar');
+    for (const [id, label] of [
+      ['overview', 'Overview'],
+      ['vulnerabilities', 'Vulnerabilities'],
+      ['outages', 'Outages'],
+      ['attacks', 'Attacks'],
+      ['lookups', 'Lookups'],
+      ['layers', 'Ransomware'],
+      ['key', 'Key'],
+    ]) {
+      const button = element(this.document, 'button', '', label);
+      button.type = 'button';
+      button.dataset.cyberTab = id;
+      button.setAttribute(
+        'aria-pressed',
+        String((this._cyberTab || 'overview') === id),
+      );
+      tabs.append(button);
+    }
+    this.body.append(tabs);
+    this.body.append(this._inTab('overview', this._renderOverview(state)));
+    this.body.append(this._inTab('lookups', this._renderShodanSearch(state)));
+    this.body.append(
+      this._inTab('vulnerabilities', this._renderKevCatalog(state)),
+    );
+    this.body.append(this._inTab('lookups', this._renderOtxLookup(state)));
+    this.body.append(this._inTab('layers', this._renderLayerPointers()));
     this.legendContent?.append(this._renderLegend());
 
     if (!state.selectedShodan && !state.selectedIoda && !isRadarSelection) {
@@ -2125,7 +2326,13 @@ export class CyberIntelPanel {
       const rendered = this._renderProvider(provider);
       if (provider.id === 'dshield')
         this.threatSummaryContent?.append(rendered);
-      else this.body.append(rendered);
+      else
+        this.body.append(
+          this._inTab(
+            provider.id === 'ioda' ? 'outages' : 'overview',
+            rendered,
+          ),
+        );
     }
     const hasThreatSummary = (state.nonGeographicProviders || []).some(
       (provider) => provider.id === 'dshield',
