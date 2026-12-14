@@ -130,6 +130,10 @@ export function fakeDrawPort() {
     views(id, sheet) {
       viewSheets.push([id, sheet]);
     },
+    /** Items last written to a set, for layer tests. */
+    records(setId) {
+      return [...(sets.get(setId)?.items.values() ?? [])];
+    },
   };
 }
 

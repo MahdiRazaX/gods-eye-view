@@ -5420,5 +5420,13 @@
     "one": "{country}: דיווח {count}. גע בשורה כדי להציג את הארגון.",
     "two": "{country}: {count} דיווחים. גע בשורה כדי להציג את הארגון.",
     "other": "{country}: {count} דיווחים. גע בשורה כדי להציג את הארגון."
-  }
+  },
+  "Cyber Activity": "פעילות סייבר",
+  "Cybersecurity": "אבטחת סייבר",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "אופציונלי. קשתות תקיפה מ-Cloudflare Radar. פגיעויות ידועות, DShield והפרעות IODA מוצגות גם בלי האסימון הזה.",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "אופציונלי. חפש מכשירים חשופים באזור שאתה רואה. שאר פעילות הסייבר עובדת בלי זה.",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "אופציונלי. בדוק אם כתובת היא רעש סריקה מוכר. שאר פעילות הסייבר עובדת בלי זה.",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "אופציונלי. הקשר פולסים לכתובת או לשם. שאר פעילות הסייבר עובדת בלי זה.",
+  "Provider observations": "תצפיות ספק",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} מדינות רדאר · {flows} זרימות · {shodan} Shodan · {ioda} מדינות IODA"
 }

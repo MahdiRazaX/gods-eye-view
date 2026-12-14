@@ -5152,5 +5152,13 @@
   "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "任意です。ランサムウェア被害の申告は鍵なしで動きます。無料の Pro 鍵はリクエスト上限を上げます。",
   "{country}: {count} claims. Tap a row to show the organisation.": {
     "other": "{country}: 被害申告 {count} 件。行をタップすると組織名を表示します。"
-  }
+  },
+  "Cyber Activity": "サイバー活動",
+  "Cybersecurity": "サイバーセキュリティ",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "任意。Cloudflare Radar の攻撃アーク。このトークンがなくても、既知の脆弱性、DShield、IODA の障害は表示されます。",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "任意。見ている範囲の露出した機器を検索します。これがなくても、残りのサイバー活動は動きます。",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "任意。アドレスが既知のスキャンノイズかどうか調べます。これがなくても、残りのサイバー活動は動きます。",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "任意。アドレスや名前のパルス情報です。これがなくても、残りのサイバー活動は動きます。",
+  "Provider observations": "プロバイダーの観測",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "Radar {countries} か国 · フロー {flows} · Shodan {shodan} · IODA {ioda} か国"
 }

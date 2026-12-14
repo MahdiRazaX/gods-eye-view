@@ -157,6 +157,34 @@ export const DATA_CREDITS = [
     html: 'Earthquakes: Data courtesy of the U.S. Geological Survey',
   },
   {
+    key: 'cloudflare-radar',
+    html: 'Cyber attack arcs: Cloudflare Radar (NonCommercial). Country aggregates only, not routes or device locations.',
+  },
+  {
+    key: 'ioda',
+    html: 'Internet outages: <a href="https://ioda.inetintel.cc.gatech.edu/" target="_blank" rel="noopener">IODA</a>, Georgia Tech Internet Intelligence Lab. Country reference points, not outage sites.',
+  },
+  {
+    key: 'cisa-kev',
+    html: 'Known exploited vulnerabilities: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a> (U.S. public domain).',
+  },
+  {
+    key: 'sans-dshield',
+    html: 'Observed malicious sources: <a href="https://isc.sans.edu/data/" target="_blank" rel="noopener">SANS ISC / DShield</a>. Reports can include false positives and are not a blocklist.',
+  },
+  {
+    key: 'alienvault-otx',
+    html: 'Threat pulses: <a href="https://otx.alienvault.com/" target="_blank" rel="noopener">AlienVault OTX</a>. Pulse context is not proof of compromise.',
+  },
+  {
+    key: 'shodan',
+    html: 'Exposed devices: <a href="https://www.shodan.io/" target="_blank" rel="noopener">Shodan</a>. Positions are approximate network locations, not a device or a person.',
+  },
+  {
+    key: 'greynoise',
+    html: 'Scanner noise: <a href="https://www.greynoise.io/" target="_blank" rel="noopener">GreyNoise</a>. A lookup says whether an address is known noise, not who is behind it.',
+  },
+  {
     key: 'ransomware-live',
     html:
       'Ransomware victim claims: <a href="https://www.ransomware.live/" target="_blank" rel="noopener">Data: ransomware.live</a>' +

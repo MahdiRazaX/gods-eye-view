@@ -5554,5 +5554,13 @@
     "few": "{country}: {count} заявления. Нажмите строку, чтобы показать организацию.",
     "many": "{country}: {count} заявлений. Нажмите строку, чтобы показать организацию.",
     "other": "{country}: {count} заявления. Нажмите строку, чтобы показать организацию."
-  }
+  },
+  "Cyber Activity": "Киберактивность",
+  "Cybersecurity": "Кибербезопасность",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "Необязательно. Дуги атак Cloudflare Radar. Известные уязвимости, DShield и сбои IODA видны и без этого токена.",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "Необязательно. Поиск открытых устройств в области, которую вы смотрите. Остальная киберактивность работает без этого ключа.",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "Необязательно. Проверка, является ли адрес известным шумом сканирования. Остальная киберактивность работает без этого ключа.",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "Необязательно. Контекст пульсов для адреса или имени. Остальная киберактивность работает без этого ключа.",
+  "Provider observations": "Наблюдения поставщиков",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} стран Radar · {flows} потоков · {shodan} Shodan · {ioda} стран IODA"
 }

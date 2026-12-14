@@ -5822,5 +5822,13 @@
     "few": "{country}: {count} ادعاءات. اضغط صفًا لإظهار المنظمة.",
     "many": "{country}: {count} ادعاءً. اضغط صفًا لإظهار المنظمة.",
     "other": "{country}: {count} ادعاء. اضغط صفًا لإظهار المنظمة."
-  }
+  },
+  "Cyber Activity": "النشاط السيبراني",
+  "Cybersecurity": "الأمن السيبراني",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "اختياري. أقواس الهجمات من Cloudflare Radar. الثغرات المعروفة وDShield وانقطاعات IODA تظهر حتى بدون هذا الرمز.",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "اختياري. ابحث عن الأجهزة المكشوفة في المنطقة التي تشاهدها. بقية النشاط السيبراني تعمل بدونه.",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "اختياري. تحقق إن كان العنوان ضوضاء مسح معروفة. بقية النشاط السيبراني تعمل بدونه.",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "اختياري. سياق النبضات لعنوان أو اسم. بقية النشاط السيبراني تعمل بدونه.",
+  "Provider observations": "ملاحظات المزود",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} بلدان رادار · {flows} تدفقات · {shodan} شودان · {ioda} بلدان IODA"
 }

@@ -170,6 +170,47 @@ export const KEY_SETUP_KEYS = Object.freeze([
     tier: 'free',
   }),
   Object.freeze({
+    id: 'cloudflare-radar',
+    title: 'CLOUDFLARE RADAR', // i18n-ignore: provider product name
+    unlocks: msg(
+      'Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.',
+    ),
+    getUrl:
+      'https://developers.cloudflare.com/radar/get-started/first-request/',
+    envVars: Object.freeze(['CLOUDFLARE_RADAR_API_TOKEN']),
+    tier: 'free',
+  }),
+  Object.freeze({
+    id: 'shodan',
+    title: 'SHODAN', // i18n-ignore: provider product name
+    unlocks: msg(
+      'Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.',
+    ),
+    getUrl: 'https://account.shodan.io/',
+    envVars: Object.freeze(['SHODAN_API_KEY']),
+    tier: 'paid',
+  }),
+  Object.freeze({
+    id: 'greynoise',
+    title: 'GREYNOISE', // i18n-ignore: provider product name
+    unlocks: msg(
+      'Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.',
+    ),
+    getUrl: 'https://www.greynoise.io/signup',
+    envVars: Object.freeze(['GREYNOISE_API_KEY']),
+    tier: 'free',
+  }),
+  Object.freeze({
+    id: 'alienvault-otx',
+    title: 'ALIENVAULT OTX', // i18n-ignore: provider product name
+    unlocks: msg(
+      'Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.',
+    ),
+    getUrl: 'https://otx.alienvault.com/api',
+    envVars: Object.freeze(['ALIENVAULT_OTX_API_KEY']),
+    tier: 'free',
+  }),
+  Object.freeze({
     id: 'launch-library',
     title: 'LAUNCH LIBRARY', // i18n-ignore: provider product name
     unlocks: msg(

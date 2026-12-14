@@ -5420,5 +5420,13 @@
     "one": "{country}: {count} rivendicazione. Tocca una riga per mostrare l’organizzazione.",
     "many": "{country}: {count} rivendicazioni. Tocca una riga per mostrare l’organizzazione.",
     "other": "{country}: {count} rivendicazioni. Tocca una riga per mostrare l’organizzazione."
-  }
+  },
+  "Cyber Activity": "Attività cyber",
+  "Cybersecurity": "Cybersicurezza",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "Facoltativo. Archi di attacco da Cloudflare Radar. Le vulnerabilità note, DShield e le interruzioni IODA restano visibili senza questo token.",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "Facoltativo. Cerca dispositivi esposti nell’area che stai guardando. Il resto di Attività cyber funziona senza questa chiave.",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "Facoltativo. Controlla se un indirizzo è rumore di scansione noto. Il resto di Attività cyber funziona senza questa chiave.",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "Facoltativo. Contesto degli impulsi per un indirizzo o un nome. Il resto di Attività cyber funziona senza questa chiave.",
+  "Provider observations": "Osservazioni dei fornitori",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} paesi Radar · {flows} flussi · {shodan} Shodan · {ioda} paesi IODA"
 }

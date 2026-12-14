@@ -1,4 +1,5 @@
 import { LayerPanel } from '../ui/layers.js';
+import { CyberIntelPanel, ensureCyberIntelDom } from '../ui/cyberIntelPanel.js';
 import { governorRequestRender } from '../renderGovernor.js';
 import { markDetectionSourcesChanged } from '../data/detection.js';
 
@@ -72,6 +73,18 @@ export class LayerPresentation {
   }
   mount(container) {
     this.panel.mount(container);
+    this._mountCyberPanel(container);
+  }
+  /** Host the Cyber Activity panel beside the globe when that layer exists. */
+  _mountCyberPanel(container) {
+    const layer = this.manager.layers.get('cyber')?.module;
+    const documentRef = container?.ownerDocument || globalThis.document;
+    if (!layer || typeof layer.setThreatIntelListener !== 'function') return;
+    if (!documentRef?.body) return;
+    this._cyberPanel?.destroy();
+    ensureCyberIntelDom(documentRef);
+    this._cyberPanel = new CyberIntelPanel({ documentRef });
+    this._cyberPanel.mount(layer);
   }
   /** Leave a layer's switch row out of the panel, or put it back (LayerPanel). */
   setRowHidden(layerId, hidden) {
@@ -90,6 +103,8 @@ export class LayerPresentation {
     this._panel?.paintPending();
   }
   destroy() {
+    this._cyberPanel?.destroy();
+    this._cyberPanel = null;
     this._panel?.destroy();
     this._panel = null;
     this._unsubscribe?.();

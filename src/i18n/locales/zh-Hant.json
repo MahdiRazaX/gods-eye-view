@@ -5152,5 +5152,13 @@
   "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "可選。勒索軟件受害者聲明不需要密鑰。免費的 Pro 密鑰可以提高請求上限。",
   "{country}: {count} claims. Tap a row to show the organisation.": {
     "other": "{country}：{count} 條聲明。點一行可顯示組織名稱。"
-  }
+  },
+  "Cyber Activity": "網絡活動",
+  "Cybersecurity": "網絡安全",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "可選。Cloudflare Radar 的攻擊弧線。沒有此令牌時，仍會顯示已知漏洞、DShield 和 IODA 中斷。",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "可選。搜索你正在查看的區域內暴露的設備。沒有它，其餘網絡活動仍然可用。",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "可選。查詢某個地址是否屬於已知的掃描噪聲。沒有它，其餘網絡活動仍然可用。",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "可選。某個地址或名稱的脈衝背景。沒有它，其餘網絡活動仍然可用。",
+  "Provider observations": "提供方觀測",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} 個 Radar 國家 · {flows} 條流向 · {shodan} 個 Shodan · {ioda} 個 IODA 國家"
 }
