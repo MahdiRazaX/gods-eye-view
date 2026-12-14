@@ -1,4 +1,6 @@
 import { createCyberMarkerImage } from '../layers/cyber/markers.js';
+import { rankKev, severityColor } from '../layers/cyber/kevRank.js';
+import { t } from '../i18n/index.js';
 
 const element = (documentRef, tag, className, text) => {
   const node = documentRef.createElement(tag);
@@ -30,7 +32,7 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   const style = documentRef.createElement('style');
   style.id = 'cyber-intel-style';
   style.textContent =
-    '#cyber-intel-panel,#cyber-intel-legend-panel,#cyber-threat-summary-panel{position:fixed;z-index:24;box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:34vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.92);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}#cyber-intel-panel{left:12px;bottom:12px}#cyber-threat-summary-panel{left:12px;bottom:36vh}#cyber-intel-legend-panel{left:384px;bottom:12px}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:46vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.96);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}';
+    '#cyber-intel-panel,#cyber-intel-legend-panel,#cyber-threat-summary-panel{position:fixed;z-index:24;box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:34vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.92);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}#cyber-intel-panel{left:12px;bottom:12px}#cyber-threat-summary-panel{left:12px;bottom:36vh}#cyber-intel-legend-panel{left:384px;bottom:12px}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:46vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.96);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}';
   documentRef.head?.append?.(style);
   const section = (id) => {
     const node = documentRef.createElement('section');
@@ -87,6 +89,7 @@ export class CyberIntelPanel {
     if (this.devicePopup) documentRef?.body?.append?.(this.devicePopup);
     this._wasEnabled = false;
     this._kevFilter = '';
+    this._kevSort = 'severity';
     this._kevVisibleCount = 25;
     this._kevResultsOpen = false;
     this._shodanResultsOpen = true;
@@ -105,6 +108,15 @@ export class CyberIntelPanel {
       return;
     layer.setThreatIntelListener((state) => this.render(state));
     this._onBodyClick = (event) => {
+      const kevSort = event.target?.closest?.('[data-kev-sort]');
+      if (kevSort) {
+        const sort = kevSort.dataset.kevSort;
+        if (sort === 'severity' || sort === 'exploit' || sort === 'newest') {
+          this._kevSort = sort;
+          this.render(this._lastState);
+        }
+        return;
+      }
       const exportShodan = event.target?.closest?.('[data-shodan-export]');
       if (exportShodan) {
         const area = this._lastState?.shodanAreaSearch;
@@ -630,6 +642,19 @@ export class CyberIntelPanel {
       );
       return section;
     }
+    const sorts = element(this.document, 'div', 'cyber-kev-sorts');
+    for (const [id, label] of [
+      ['severity', t('Severity')],
+      ['exploit', t('Exploit odds')],
+      ['newest', t('Newest')],
+    ]) {
+      const chip = element(this.document, 'button', '', label);
+      chip.type = 'button';
+      chip.dataset.kevSort = id;
+      chip.setAttribute('aria-pressed', String(this._kevSort === id));
+      sorts.append(chip);
+    }
+    section.append(sorts);
     const form = element(this.document, 'form', 'cyber-intel-search-form');
     form.dataset.kevSearch = 'true';
     const input = element(this.document, 'input');
@@ -679,9 +704,24 @@ export class CyberIntelPanel {
         `Catalog ${snapshot.catalogVersion} · released ${snapshot.dateReleased.slice(0, 10)}`,
       ),
     );
-    for (const item of matches.slice(0, this._kevVisibleCount)) {
+    const ranked = rankKev(
+      matches,
+      state.kevScores || {},
+      this._kevSort || 'severity',
+    );
+    for (const item of ranked.slice(0, this._kevVisibleCount)) {
       const card = element(this.document, 'article', 'cyber-kev-entry');
       const title = element(this.document, 'div', 'cyber-kev-entry-heading');
+      if (item.severity) {
+        const chip = element(
+          this.document,
+          'span',
+          'cyber-kev-severity',
+          item.severity,
+        ); // i18n-ignore
+        chip.style.color = severityColor(item.severity);
+        title.append(chip);
+      }
       title.append(element(this.document, 'strong', '', item.cveId));
       title.append(
         element(this.document, 'span', '', `${item.vendor} · ${item.product}`),
@@ -704,6 +744,17 @@ export class CyberIntelPanel {
       const dates = element(this.document, 'p', 'cyber-kev-meta');
       dates.textContent = `Added ${item.dateAdded} · CISA due date ${item.dueDate} · Ransomware use: ${item.ransomware}`; // i18n-ignore
       card.append(dates);
+      const scoreLine = [
+        item.cvss != null ? `CVSS ${Number(item.cvss).toFixed(1)}` : '',
+        item.epss != null
+          ? `${t('Exploit odds')} ${(Number(item.epss) * 100).toFixed(1)}%`
+          : '',
+        item.industrial ? t('Industrial control') : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      if (scoreLine)
+        card.append(element(this.document, 'p', 'cyber-kev-meta', scoreLine));
       if (item.forensicTriage)
         card.append(
           element(

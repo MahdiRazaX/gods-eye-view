@@ -20,6 +20,7 @@
   ["military-awareness", "g"],
   ["military-installations", "i"],
   ["news", "00"],
+  ["ot-infrastructure", "05"],
   ["radio", "r"],
   ["rail", "02"],
   ["ransomware-victims", "03"],

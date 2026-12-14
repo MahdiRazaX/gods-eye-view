@@ -153,8 +153,8 @@ const PANEL_GROUPS = [
     ],
   },
   {
-    label: msg('Cybersecurity'),
-    ids: ['ransomware-victims', 'cyber'],
+    label: msg('Cyber'),
+    ids: ['ransomware-victims', 'cyber', 'ot-infrastructure'],
   },
   {
     label: msg('Events'),

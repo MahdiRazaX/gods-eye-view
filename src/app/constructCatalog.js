@@ -37,6 +37,7 @@ import { createApplicationGhostMaps } from './layers/ghostMaps.js';
 import { createApplicationShipwrecks } from './layers/shipwrecks.js';
 import { createApplicationRansomwareVictims } from './layers/ransomware.js';
 import { createApplicationCyber } from './layers/cyber.js';
+import { createApplicationOt } from './layers/ot.js';
 import { createApplicationDroneAirspace } from './layers/droneAirspace.js';
 import { createNewsLayer } from '../layers/news/index.js';
 import { CONTEXT_SHOW_VIEW_EVENT } from '../ui/contextEvents.js';
@@ -204,6 +205,7 @@ export function createApplicationCatalog({
           source: sources['ransomware-victims'],
         }),
         createApplicationCyber({ source: sources.cyber }),
+        createApplicationOt({ source: sources['ot-infrastructure'] }),
         createApplicationDroneAirspace({
           source: sources['drone-airspace'],
         }),

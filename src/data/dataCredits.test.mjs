@@ -26,14 +26,16 @@ test('every credit carries a unique key and some markup to render', () => {
   }
 });
 
-test("Canada's retired AQHI has no credit: no layer reads ECCC data", () => {
+test('the retired Canadian air-quality index has no credit', () => {
   assert.deepEqual(
     DATA_CREDITS.filter(
-      (entry) =>
-        entry.key === 'eccc-aqhi' ||
-        /AQHI|Environment and Climate Change Canada/.test(entry.html),
+      (entry) => entry.key === 'eccc-aqhi' || /AQHI/.test(entry.html),
     ).map((entry) => entry.key),
     [],
+  );
+  assert.ok(
+    DATA_CREDITS.some((entry) => entry.key === 'eccc-wser'),
+    'wastewater systems from Environment and Climate Change Canada are credited',
   );
 });
 

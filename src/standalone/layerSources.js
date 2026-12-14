@@ -25,6 +25,7 @@ import { createNewsSource } from '../layers/news/source.js';
 import { createShipwrecksSource } from '../layers/shipwrecks/source.js';
 import { createRansomwareVictimsSource } from '../layers/ransomware/source.js';
 import { createCyberSource } from '../layers/cyber/source.js';
+import { createOtSource } from '../layers/ot/source.js';
 import { createMapillarySource } from '../layers/streetLevel/providers/mapillary/source.js';
 import { createReferenceSources } from '../sources/reference.js';
 import { createLocalAirQualityFieldSource } from '../layers/airQuality/fieldSource.js';
@@ -97,6 +98,7 @@ export function createStandaloneLayerSources(
     shipwrecks: createShipwrecksSource(),
     'ransomware-victims': createRansomwareVictimsSource(),
     cyber: createCyberSource(),
+    'ot-infrastructure': createOtSource(),
     wind: createWindSource(),
     weather: createWeatherSource(),
     cyclones: createCycloneSource(),

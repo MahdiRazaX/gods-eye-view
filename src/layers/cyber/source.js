@@ -187,6 +187,53 @@ export function createCyberSource({
     getRadarSnapshot: (options) => get('cloudflare-radar', options),
     getDshieldSnapshot: (options) => get('dshield', options),
     getKevSnapshot: (options) => get('cisa-kev', options),
+    getKevScores: async (cveIds, { signal } = {}) => {
+      const ids = (Array.isArray(cveIds) ? cveIds : [])
+        .map((id) =>
+          String(id || '')
+            .trim()
+            .toUpperCase(),
+        )
+        .filter((id) => /^CVE-\d{4}-\d{4,}$/.test(id))
+        .slice(0, 40);
+      if (!ids.length) return { scores: {}, pending: [] };
+      const controller = new AbortController();
+      const abort = () => controller.abort(signal?.reason);
+      signal?.addEventListener('abort', abort, { once: true });
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        signal?.throwIfAborted();
+        const response = await fetchImpl(
+          `/api/cyber/kev-scores?cve=${ids.join(',')}`,
+          {
+            signal: controller.signal,
+            cache: 'no-store',
+            redirect: 'error',
+          },
+        );
+        if (!response.ok) return { scores: {}, pending: ids };
+        const payload = await readResponseJsonCapped(
+          response,
+          256 * 1024,
+          controller.signal,
+        );
+        if (
+          !payload ||
+          Array.isArray(payload) ||
+          typeof payload.scores !== 'object'
+        )
+          return { scores: {}, pending: ids };
+        return {
+          scores: payload.scores,
+          pending: Array.isArray(payload.pending) ? payload.pending : [],
+        };
+      } catch {
+        return { scores: {}, pending: ids };
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', abort);
+      }
+    },
     getIodaSnapshot: (options) => get('ioda', options),
     lookupShodanHost: async (ip, options) =>
       normalizeCyberEnrichment(

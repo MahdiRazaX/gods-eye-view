@@ -508,6 +508,8 @@ export const VOICE_OFF_LAYERS = Object.freeze({
     'unverified criminal claims; voice would read organisation names',
   cyber:
     'threat-intelligence panel; voice would read addresses and vulnerability names',
+  'ot-infrastructure':
+    'critical-infrastructure sites; voice would read plant names and addresses',
   news: 'browsed in the News panel; voice tools are a later step',
   'wildlife-sightings':
     'community observation layer; no room in the prompt budget',

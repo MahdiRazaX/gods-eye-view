@@ -4,6 +4,7 @@ import { inputFor } from '../../input/dispatcher.js';
 import { spriteDrawOrder } from '../../data/spriteOrder.js';
 import { drawOf, findCamera } from '../../render/rendererOf.js';
 import { createCyberMarkerImage } from './markers.js';
+import { rankKev } from './kevRank.js';
 
 const RADAR_SOURCE = 'cloudflare-radar';
 const DSHIELD_SOURCE = 'dshield';
@@ -119,6 +120,7 @@ export function createCyberLayer({
   let kevError = null;
   let iodaError = null;
   const kevByCve = new Map();
+  const kevScores = new Map();
   let threatIntelListener = null;
   let removeClick = null;
   let selectedRadar = null;
@@ -996,6 +998,26 @@ export function createCyberLayer({
             kevByCve.clear();
             for (const vulnerability of kev.vulnerabilities || [])
               kevByCve.set(vulnerability.cveId, vulnerability);
+            if (typeof source.getKevScores === 'function') {
+              const ids = rankKev(kev.vulnerabilities, kevScores, 'severity')
+                .slice(0, 20)
+                .map((row) => row.cveId);
+              try {
+                const scored = await source.getKevScores(ids, {
+                  signal: controller.signal,
+                });
+                if (
+                  controller.signal.aborted ||
+                  request !== controller ||
+                  !enabled
+                )
+                  return false;
+                for (const [id, score] of Object.entries(scored?.scores || {}))
+                  kevScores.set(id, score);
+              } catch {
+                // Scores are extra. The catalog still shows.
+              }
+            }
           }
         }
         renderRadar();
@@ -1155,6 +1177,7 @@ export function createCyberLayer({
         selectedRadar: selectedRadar ? { ...selectedRadar } : null,
         selectedIoda: selectedIoda ? { ...selectedIoda } : null,
         kevSnapshot: kev,
+        kevScores: Object.fromEntries(kevScores),
         kevError,
         kevLoading: loading,
         enrichmentResults: Object.fromEntries(enrichmentResults),
