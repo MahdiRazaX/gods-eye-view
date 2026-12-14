@@ -835,9 +835,40 @@ export function createCyberLayer({
     if (enabled) queueMicrotask(() => void layer.update(viewer));
   }
 
+  function friendlyWhen(value) {
+    const time = Date.parse(value);
+    if (!Number.isFinite(time)) return '';
+    const minutes = Math.round((Date.now() - time) / 60_000);
+    let relative = 'just now';
+    if (minutes >= 1 && minutes < 60) relative = `${minutes} min ago`;
+    else if (minutes >= 60 && minutes < 60 * 24)
+      relative = `${Math.round(minutes / 60)} hr ago`;
+    else if (minutes >= 60 * 24)
+      relative = `${Math.round(minutes / 1440)} days ago`;
+    else if (minutes <= -1) relative = `in ${Math.abs(minutes)} min`;
+    let clock = '';
+    try {
+      clock = new Intl.DateTimeFormat(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }).format(time);
+    } catch {
+      clock = '';
+    }
+    return clock ? `${relative} · ${clock}` : relative;
+  }
+
   function sourceStatus(name, snapshot, error) {
-    if (!snapshot) return error || (loading ? 'loading' : 'waiting for data');
-    return `${snapshot.stale ? 'cached / stale' : 'updated'} ${snapshot.fetchedAt}`;
+    if (!snapshot) {
+      const text = String(error || '');
+      if (/abort|without reason|failed to fetch/i.test(text))
+        return 'did not finish loading';
+      return error || (loading ? 'loading' : 'waiting for data');
+    }
+    const when = friendlyWhen(snapshot.fetchedAt);
+    return `${snapshot.stale ? 'cached / stale' : 'updated'}${when ? ` ${when}` : ''}`;
   }
 
   const layer = {

@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CyberIntelPanel } from './cyberIntelPanel.js';
+import {
+  CyberIntelPanel,
+  formatShare,
+  normalizeLookup,
+} from './cyberIntelPanel.js';
 
 class FakeNode {
   constructor(tag = 'div', className = '') {
@@ -603,4 +607,15 @@ test('OTX lookup UI displays attributed pulse context without map geography', ()
     'https://otx.alienvault.com/pulse/aaaaaaaaaaaaaaaaaaaaaaaa',
   );
   panel.destroy();
+});
+
+test('a bare CVE number is completed and shares are rounded', () => {
+  assert.deepEqual(normalizeLookup('  2025-41688 '), {
+    value: 'CVE-2025-41688',
+    kind: 'CVE',
+  });
+  assert.equal(normalizeLookup('CVE-2024-1234').value, 'CVE-2024-1234');
+  assert.equal(normalizeLookup('8.8.8.8').kind, 'ip');
+  assert.equal(formatShare(22.690995), '22.7');
+  assert.equal(formatShare(57.756853), '57.8');
 });
