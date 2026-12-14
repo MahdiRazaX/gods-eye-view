@@ -166,7 +166,27 @@ export const DATA_CREDITS = [
   },
   {
     key: 'cisa-kev',
-    html: 'Known exploited vulnerabilities: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a> (U.S. public domain).',
+    html: 'Known exploited vulnerabilities: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a> (U.S. public domain). CVSS scores: NVD (U.S. public domain). Exploit probability: FIRST EPSS.',
+  },
+  {
+    key: 'nrcan-power',
+    html: 'Canadian power plants: <a href="https://open.canada.ca/data/en/dataset/490db619-ab58-4a2a-a245-2376ce1840de" target="_blank" rel="noopener">Natural Resources Canada, NACEI</a> (Open Government Licence - Canada). Renewable plants from 1 MW; all fuels from 100 MW.',
+  },
+  {
+    key: 'eia-power',
+    html: 'US power plants: U.S. Energy Information Administration (public domain).',
+  },
+  {
+    key: 'epa-wastewater',
+    html: 'US wastewater plants: U.S. Environmental Protection Agency FRS / NPDES (public domain).',
+  },
+  {
+    key: 'eccc-wser',
+    html: 'Canadian wastewater systems: <a href="https://open.canada.ca/data/en/dataset/9e11e114-ef0d-4814-8d93-24af23716489" target="_blank" rel="noopener">Environment and Climate Change Canada, WSER</a> (Open Government Licence - Canada). City and postal code, not a street.',
+  },
+  {
+    key: 'wri-power',
+    html: 'World power plants: <a href="https://datasets.wri.org/datasets/globalpowerplantdatabase" target="_blank" rel="noopener">WRI Global Power Plant Database</a> (CC BY 4.0). No street address.',
   },
   {
     key: 'sans-dshield',

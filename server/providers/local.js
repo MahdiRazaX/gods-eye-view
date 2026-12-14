@@ -39,6 +39,7 @@ import { ghostMapsProxy } from './ghostMaps.js';
 import { shipwrecksProxy } from './shipwrecks.js';
 import { ransomwareVictimsProxy } from './ransomwareVictims.js';
 import { cyberProxy } from './cyber.js';
+import { otSitesProxy } from './otSites.js';
 import { droneAirspaceProxy } from './droneAirspace.js';
 import { newsProxy } from './news.js';
 import { inaturalistProxy } from './inaturalist/observations.js';
@@ -108,6 +109,7 @@ function localProviderPlugins({
     shipwrecksProxy(),
     ransomwareVictimsProxy(),
     cyberProxy(),
+    otSitesProxy(),
     droneAirspaceProxy(),
     newsProxy(),
     inaturalistProxy(),

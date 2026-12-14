@@ -75,6 +75,7 @@ export const LAYER_PROTOCOL_CODES = Object.freeze({
   shipwrecks: 'WRECKS',
   'ransomware-victims': 'RW',
   cyber: 'CY',
+  'ot-infrastructure': 'OT',
   directions: 'ROUTE',
   'alpr-cameras': 'ALPR',
   'street-level': 'STVIEW',

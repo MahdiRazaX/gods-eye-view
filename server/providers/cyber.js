@@ -5,6 +5,7 @@ import { admitKeySetupRequest } from '../../src/keySetupCore.mjs';
 import { createCyberEnrichmentProviders } from './cyber/enrichment.js';
 import { createOtxProvider } from './cyber/otx.js';
 import { createIodaProvider } from './cyber/ioda.js';
+import { createKevScoreProvider } from './cyber/scores.js';
 
 const RADAR_BASE = 'https://api.cloudflare.com/client/v4/radar';
 const DSHIELD_URLS = Object.freeze({
@@ -426,6 +427,7 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
   const ioda = createIodaProvider({ fetchImpl, now });
   const enrichment = createCyberEnrichmentProviders({ fetchImpl, now });
   const otx = createOtxProvider({ fetchImpl, now });
+  const scores = createKevScoreProvider({ fetchImpl, now });
 
   async function requestRadarSnapshot({ token, signal, force = false }) {
     const secret = String(
@@ -665,6 +667,23 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
     return { ok: true };
   }
 
+  async function kevScoresHandler(req, res) {
+    if (req.method !== 'GET')
+      return serveJson(res, 405, { error: 'method_not_allowed' });
+    const query = new URL(req.url || '/', 'http://local').searchParams;
+    const ids = String(query.get('cve') || '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    try {
+      const payload = await scores.lookupScores(ids);
+      serveJson(res, 200, payload);
+    } catch (error) {
+      const status = Number.isInteger(error?.status) ? error.status : 503;
+      serveJson(res, status, { error: error?.code || 'upstream_unavailable' });
+    }
+  }
+
   async function handler(provider, req, res) {
     const controller = new AbortController();
     const close = () => controller.abort();
@@ -833,6 +852,9 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
       middlewares.use('/api/cyber/kev', (req, res) =>
         handler('cisa-kev', req, res),
       );
+      middlewares.use('/api/cyber/kev-scores', (req, res) =>
+        kevScoresHandler(req, res),
+      );
       middlewares.use('/api/cyber/ioda', (req, res) =>
         handler('ioda', req, res),
       );
@@ -881,6 +903,9 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
       );
       middlewares.use('/api/cyber/kev', (req, res) =>
         handler('cisa-kev', req, res),
+      );
+      middlewares.use('/api/cyber/kev-scores', (req, res) =>
+        kevScoresHandler(req, res),
       );
       middlewares.use('/api/cyber/ioda', (req, res) =>
         handler('ioda', req, res),
