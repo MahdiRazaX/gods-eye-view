@@ -21,6 +21,10 @@
 # OPENSKY_CLIENT_SECRET=
 # LL2_API_TOKEN=
 # RANSOMWARE_LIVE_API_KEY=
+# CLOUDFLARE_RADAR_API_TOKEN=
+# SHODAN_API_KEY=
+# GREYNOISE_API_KEY=
+# ALIENVAULT_OTX_API_KEY=
 
 # Keep sharing off. The current supported Pinokio release logs successful
 # tunnel-login passcodes, so the launcher refuses to create a tunnel.

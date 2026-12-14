@@ -506,6 +506,8 @@ export const VOICE_OFF_LAYERS = Object.freeze({
   // that name hidden until someone opens the row, so voice stays off.
   'ransomware-victims':
     'unverified criminal claims; voice would read organisation names',
+  cyber:
+    'threat-intelligence panel; voice would read addresses and vulnerability names',
   news: 'browsed in the News panel; voice tools are a later step',
   'wildlife-sightings':
     'community observation layer; no room in the prompt budget',

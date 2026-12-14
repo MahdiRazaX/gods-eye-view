@@ -5286,5 +5286,13 @@
   "{country}: {count} claims. Tap a row to show the organisation.": {
     "one": "{country}: {count} påstående. Peka på en rad för att visa organisationen.",
     "other": "{country}: {count} påståenden. Peka på en rad för att visa organisationen."
-  }
+  },
+  "Cyber Activity": "Cyberaktivitet",
+  "Cybersecurity": "Cybersäkerhet",
+  "Optional. Attack arcs from Cloudflare Radar. Known vulnerabilities, DShield and IODA outages still show without this token.": "Valfritt. Attackbågar från Cloudflare Radar. Kända sårbarheter, DShield och IODA-avbrott visas ändå utan denna token.",
+  "Optional. Search exposed devices in the area you are viewing. The rest of Cyber Activity works without it.": "Valfritt. Sök exponerade enheter i området du tittar på. Resten av cyberaktiviteten fungerar utan nyckeln.",
+  "Optional. Look up whether an address is known scanning noise. The rest of Cyber Activity works without it.": "Valfritt. Se om en adress är känt skanningsbrus. Resten av cyberaktiviteten fungerar utan nyckeln.",
+  "Optional. Pulse context for an address or name. The rest of Cyber Activity works without it.": "Valfritt. Pulskontext för en adress eller ett namn. Resten av cyberaktiviteten fungerar utan nyckeln.",
+  "Provider observations": "Leverantörsobservationer",
+  "{countries} Radar countries · {flows} flows · {shodan} Shodan · {ioda} IODA countries": "{countries} Radar-länder · {flows} flöden · {shodan} Shodan · {ioda} IODA-länder"
 }

@@ -38,6 +38,7 @@ import { gnssIntegrityProxy } from './gnssIntegrity.js';
 import { ghostMapsProxy } from './ghostMaps.js';
 import { shipwrecksProxy } from './shipwrecks.js';
 import { ransomwareVictimsProxy } from './ransomwareVictims.js';
+import { cyberProxy } from './cyber.js';
 import { droneAirspaceProxy } from './droneAirspace.js';
 import { newsProxy } from './news.js';
 import { inaturalistProxy } from './inaturalist/observations.js';
@@ -106,6 +107,7 @@ function localProviderPlugins({
     ghostMapsProxy(),
     shipwrecksProxy(),
     ransomwareVictimsProxy(),
+    cyberProxy(),
     droneAirspaceProxy(),
     newsProxy(),
     inaturalistProxy(),

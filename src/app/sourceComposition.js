@@ -57,6 +57,15 @@ export const CATALOG_SOURCE_CONTRACTS = Object.freeze({
   's2-ghostmaps': contract(['s2-ghostmaps'], ['getCatalog', 'getFile']),
   shipwrecks: contract(['shipwrecks'], ['getSnapshot']),
   'ransomware-victims': contract(['ransomware-victims'], ['getSnapshot']),
+  cyber: contract(
+    ['cyber'],
+    [
+      'getRadarSnapshot',
+      'getDshieldSnapshot',
+      'getKevSnapshot',
+      'getIodaSnapshot',
+    ],
+  ),
   'drone-airspace': contract(['drone-airspace'], ['getSnapshot']),
   news: contract(['news'], ['getHotspots', 'getFeed', 'getOutline']),
   'wildlife-sightings': contract(['wildlife-sightings'], ['getSnapshot']),
