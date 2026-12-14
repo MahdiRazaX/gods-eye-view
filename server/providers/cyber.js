@@ -6,6 +6,7 @@ import { createCyberEnrichmentProviders } from './cyber/enrichment.js';
 import { createOtxProvider } from './cyber/otx.js';
 import { createIodaProvider } from './cyber/ioda.js';
 import { createKevScoreProvider } from './cyber/scores.js';
+import { createInvestigateProvider } from './cyber/investigate.js';
 
 const RADAR_BASE = 'https://api.cloudflare.com/client/v4/radar';
 const DSHIELD_URLS = Object.freeze({
@@ -428,6 +429,18 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
   const enrichment = createCyberEnrichmentProviders({ fetchImpl, now });
   const otx = createOtxProvider({ fetchImpl, now });
   const scores = createKevScoreProvider({ fetchImpl, now });
+  const investigate = createInvestigateProvider({
+    fetchImpl,
+    now,
+    enrichment,
+    otx,
+    scores,
+    findKev(id) {
+      const rows =
+        kevCache.entries.get('cisa-kev')?.value?.vulnerabilities || [];
+      return rows.find((row) => row.cveId === id) || null;
+    },
+  });
 
   async function requestRadarSnapshot({ token, signal, force = false }) {
     const secret = String(
@@ -810,6 +823,7 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
               invalid_page: 400,
               invalid_area: 400,
               not_found: 404,
+              invalid_indicator: 400,
             }[code] || 503;
           const diagnosticCodes = new Set([
             'upstream_timeout',
@@ -893,6 +907,12 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
           otx.lookupIndicator(indicator, type, options),
         ),
       );
+      middlewares.use(
+        '/api/cyber/investigate',
+        enrichmentHandler(({ query }, options) =>
+          investigate.lookup(query, options),
+        ),
+      );
     },
     configurePreviewServer({ middlewares }) {
       middlewares.use('/api/cyber/radar', (req, res) =>
@@ -943,6 +963,12 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
         '/api/cyber/otx/lookup',
         enrichmentHandler(({ indicator, type }, options) =>
           otx.lookupIndicator(indicator, type, options),
+        ),
+      );
+      middlewares.use(
+        '/api/cyber/investigate',
+        enrichmentHandler(({ query }, options) =>
+          investigate.lookup(query, options),
         ),
       );
     },
