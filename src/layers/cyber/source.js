@@ -20,6 +20,7 @@ const ENRICHMENT_URLS = Object.freeze({
   shodanArea: '/api/cyber/enrich/shodan/area',
   greynoise: '/api/cyber/enrich/greynoise/ip',
   otxLookup: '/api/cyber/otx/lookup',
+  investigate: '/api/cyber/investigate',
 });
 const SHODAN_SEARCH_RESULT_LIMIT_BYTES = 512 * 1024;
 
@@ -101,7 +102,9 @@ export function createCyberSource({
         url === ENRICHMENT_URLS.shodanSearch ||
           url === ENRICHMENT_URLS.shodanArea
           ? SHODAN_SEARCH_RESULT_LIMIT_BYTES
-          : 128 * 1024,
+          : url === ENRICHMENT_URLS.investigate
+            ? 256 * 1024
+            : 128 * 1024,
         controller.signal,
       ).catch(() => ({}));
       if (!response.ok) {
@@ -267,5 +270,15 @@ export function createCyberSource({
       normalizeCyberOtxResult(
         await post(ENRICHMENT_URLS.otxLookup, { indicator, type }, options),
       ),
+    investigate: async (query, options) => {
+      const payload = await post(
+        ENRICHMENT_URLS.investigate,
+        { query },
+        options,
+      );
+      if (!payload || !Array.isArray(payload.sections))
+        throw new Error('That investigation could not be read.');
+      return payload;
+    },
   });
 }

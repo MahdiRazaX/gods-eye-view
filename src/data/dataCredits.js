@@ -205,6 +205,22 @@ export const DATA_CREDITS = [
     html: 'Scanner noise: <a href="https://www.greynoise.io/" target="_blank" rel="noopener">GreyNoise</a>. A lookup says whether an address is known noise, not who is behind it.',
   },
   {
+    key: 'rdap',
+    html: 'Registration: <a href="https://rdap.org/" target="_blank" rel="noopener">RDAP</a>. A public registration record, not a map location.',
+  },
+  {
+    key: 'cloudflare-dns',
+    html: 'DNS: <a href="https://developers.cloudflare.com/1.1.1.1/" target="_blank" rel="noopener">Cloudflare 1.1.1.1</a>.',
+  },
+  {
+    key: 'crt-sh',
+    html: 'Certificates: <a href="https://crt.sh/" target="_blank" rel="noopener">crt.sh</a>. A related name is not proof the host is live.',
+  },
+  {
+    key: 'ipwhois',
+    html: 'Network location: <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a> (NonCommercial). An approximate network location, not a device or a person.',
+  },
+  {
     key: 'ransomware-live',
     html:
       'Ransomware victim claims: <a href="https://www.ransomware.live/" target="_blank" rel="noopener">Data: ransomware.live</a>' +

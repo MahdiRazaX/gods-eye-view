@@ -105,6 +105,7 @@ export function createCyberLayer({
   let shodanMarkers = null;
   let shodanLinks = null;
   let iodaMarkers = null;
+  let investigateMarker = null;
   let drawn = { countries: 0, flows: 0, shodan: 0, ioda: 0 };
   let enabled = false;
   let radarEnabled = true;
@@ -590,6 +591,39 @@ export function createCyberLayer({
     if (shodanMarkers) shodanMarkers.show = on;
     if (shodanLinks) shodanLinks.show = on;
     if (iodaMarkers) iodaMarkers.show = on && iodaEnabled;
+    if (investigateMarker)
+      investigateMarker.show = on && investigateMarker.show;
+  }
+
+  function showInvestigatePlace(place) {
+    if (!investigateMarker || !place) return;
+    const latitude = Number(place.latitude);
+    const longitude = Number(place.longitude);
+    if (
+      !Number.isFinite(latitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      !Number.isFinite(longitude) ||
+      longitude < -180 ||
+      longitude > 180
+    )
+      return;
+    investigateMarker.set([
+      {
+        id: 'cyber:investigate:place',
+        pos: groundPosition(longitude, latitude),
+        image: createCyberMarkerImage('shodan', '#7ee0ff'),
+        size: [28, 28],
+        height: 'clampGround',
+        pickable: false,
+      },
+    ]);
+    investigateMarker.show = enabled;
+    const height = place.precision === 'country' ? 4_000_000 : 800_000;
+    findCamera(viewer)?.flyTo?.(
+      { lon: longitude, lat: latitude, height },
+      { durationS: 1.6 },
+    );
   }
 
   function notifyThreatIntel() {
@@ -911,12 +945,18 @@ export function createCyberLayer({
           show: false,
           drawOrder: order,
         });
+        investigateMarker = draw.icons({
+          id: 'cyber:investigate',
+          show: false,
+          drawOrder: order + 1,
+        });
       } catch {
         markers = null;
         flows = null;
         shodanMarkers = null;
         shodanLinks = null;
         iodaMarkers = null;
+        investigateMarker = null;
       }
       installClick();
     },
@@ -1247,6 +1287,11 @@ export function createCyberLayer({
         otxPending: [...otxPending],
         selectedOtxKey,
         onOtxLookup: lookupOtxIndicator,
+        onInvestigate: (query) =>
+          typeof source.investigate === 'function'
+            ? source.investigate(query)
+            : Promise.reject(new Error('Investigation is not available.')),
+        onFlyToInvestigate: (place) => showInvestigatePlace(place),
         onEnrichIp: enrichIp,
         onShodanSearch: runShodanSearch,
         shodanAreaSearch,
@@ -1374,6 +1419,7 @@ export function createCyberLayer({
       shodanMarkers = null;
       shodanLinks = null;
       iodaMarkers = null;
+      investigateMarker = null;
       viewer = null;
     },
   };

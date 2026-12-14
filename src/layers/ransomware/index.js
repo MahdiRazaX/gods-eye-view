@@ -234,6 +234,27 @@ export function createRansomwareVictimsLayer({
     const title = doc.createElement('strong');
     title.textContent = claim.victim || t('Unnamed organisation');
     _card.append(title);
+    const investigateRow = doc.createElement('div');
+    const addInvestigate = (kind, value) => {
+      if (!value) return;
+      const control = doc.createElement('div');
+      control.setAttribute('role', 'button');
+      control.tabIndex = 0;
+      control.textContent =
+        kind === 'domain' ? 'Investigate website' : 'Investigate'; // i18n-ignore
+      control.style.cssText =
+        'display:inline-block;margin:6px 8px 6px 0;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer';
+      const go = () => {
+        doc.dispatchEvent(
+          new CustomEvent('gev-investigate', { detail: { kind, value } }),
+        );
+      };
+      control.addEventListener('click', go);
+      investigateRow.append(control);
+    };
+    addInvestigate('organisation', claim.victim);
+    addInvestigate('domain', claim.domain);
+    _card.append(investigateRow);
     const lines = [
       `${t('Sector')}: ${claim.sector}`,
       `${t('Date claimed')}: ${postedLabel(claim.postedAt)}`,
