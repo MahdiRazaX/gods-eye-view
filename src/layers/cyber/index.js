@@ -106,6 +106,7 @@ export function createCyberLayer({
   let shodanLinks = null;
   let iodaMarkers = null;
   let investigateMarker = null;
+  let caseMarkers = null;
   let drawn = { countries: 0, flows: 0, shodan: 0, ioda: 0 };
   let enabled = false;
   let radarEnabled = true;
@@ -593,6 +594,52 @@ export function createCyberLayer({
     if (iodaMarkers) iodaMarkers.show = on && iodaEnabled;
     if (investigateMarker)
       investigateMarker.show = on && investigateMarker.show;
+    if (caseMarkers) caseMarkers.show = on && caseMarkers.show;
+  }
+
+  function showCasePlaces(places, index = 0) {
+    if (!caseMarkers) return;
+    const rows = (Array.isArray(places) ? places : []).filter((place) => {
+      const latitude = Number(place?.latitude);
+      const longitude = Number(place?.longitude);
+      return (
+        Number.isFinite(latitude) &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        Number.isFinite(longitude) &&
+        longitude >= -180 &&
+        longitude <= 180
+      );
+    });
+    caseMarkers.set(
+      rows.map((place, placeIndex) => ({
+        id: `cyber:case:${placeIndex}`,
+        pos: groundPosition(Number(place.longitude), Number(place.latitude)),
+        image: createCyberMarkerImage(
+          'shodan',
+          placeIndex === index ? '#7ee0ff' : '#9ecbff',
+        ),
+        size: [26, 26],
+        height: 'clampGround',
+        pickable: false,
+      })),
+    );
+    caseMarkers.show = enabled && rows.length > 0;
+    const focus = rows[index] || rows[0];
+    if (!focus) return;
+    findCamera(viewer)?.flyTo?.(
+      {
+        lon: Number(focus.longitude),
+        lat: Number(focus.latitude),
+        height:
+          rows.length > 1
+            ? 2_500_000
+            : focus.precision === 'country'
+              ? 4_000_000
+              : 800_000,
+      },
+      { durationS: 1.6 },
+    );
   }
 
   function showInvestigatePlace(place) {
@@ -950,6 +997,11 @@ export function createCyberLayer({
           show: false,
           drawOrder: order + 1,
         });
+        caseMarkers = draw.icons({
+          id: 'cyber:case',
+          show: false,
+          drawOrder: order + 1,
+        });
       } catch {
         markers = null;
         flows = null;
@@ -957,6 +1009,7 @@ export function createCyberLayer({
         shodanLinks = null;
         iodaMarkers = null;
         investigateMarker = null;
+        caseMarkers = null;
       }
       installClick();
     },
@@ -1292,6 +1345,14 @@ export function createCyberLayer({
             ? source.investigate(query)
             : Promise.reject(new Error('Investigation is not available.')),
         onFlyToInvestigate: (place) => showInvestigatePlace(place),
+        onShowCase: (places, index) => showCasePlaces(places, index),
+        radarWatch: (radar?.observations || []).slice(0, 30).map((row) => ({
+          id: row.id,
+          title: row.locationName,
+          country: row.locationCode,
+          countryName: row.locationName,
+          text: row.locationName,
+        })),
         onEnrichIp: enrichIp,
         onShodanSearch: runShodanSearch,
         shodanAreaSearch,
@@ -1420,6 +1481,7 @@ export function createCyberLayer({
       shodanLinks = null;
       iodaMarkers = null;
       investigateMarker = null;
+      caseMarkers = null;
       viewer = null;
     },
   };

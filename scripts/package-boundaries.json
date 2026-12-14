@@ -5134,6 +5134,7 @@
       "src/app/globeInViewRecovery.js",
       "src/app/layerPresentation.js",
       "src/ui/cyberIntelPanel.js",
+      "src/ui/cyberCases.js",
       "src/app/layers/airQuality.js",
       "src/app/layers/aisLiveVessels.js",
       "src/app/layers/alprCameras.js",
