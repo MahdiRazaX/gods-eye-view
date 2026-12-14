@@ -5394,5 +5394,31 @@
   "Imagery kind": "סוג הדימות",
   "{name} day": "יום {name}",
   "What am I seeing": "מה אני רואה",
-  "true colour": "צבע אמיתי"
+  "true colour": "צבע אמיתי",
+  "Ransomware Victims": "קורבנות כופרה",
+  "Ransomware claims are unavailable right now": "דיווחי הכופרה אינם זמינים כרגע",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "אלה טענות שלא אומתו, שפרסמו קבוצות פשע. חלקן שקריות. כל נקודה היא רק מדינת הקורבן. נתונים: ransomware.live",
+  "24h": "24 שע׳",
+  "72h": "72 שע׳",
+  "7 days": "7 ימים",
+  "Victim claims": "דיווחי קורבנות",
+  "All sectors": "כל הענפים",
+  "All countries": "כל המדינות",
+  "Leave this country's list": "יציאה מרשימת המדינה הזו",
+  "Tap a country to see the claims posted there.": "גע במדינה כדי לראות את הדיווחים שפורסמו שם.",
+  "Loading claims…": "טוען דיווחים…",
+  "No claims in this window.": "אין דיווחים בחלון הזמן הזה.",
+  "Showing saved claims. The live feed did not answer.": "מוצגים דיווחים שמורים. המקור החי לא ענה.",
+  "Part of the feed did not answer, so this window can be short.": "חלק מהמקור לא ענה, ולכן החלון הזה יכול להיות חלקי.",
+  "Some claims had no country, so they are not on the globe.": "לחלק מהדיווחים לא הייתה מדינה, ולכן הם לא על הגלובוס.",
+  "Show name": "הצג שם",
+  "Show the organisation named in this claim": "הצג את הארגון שנקוב בדיווח הזה",
+  "Claims in {country}": "דיווחים ב{country}",
+  "Recent claims": "דיווחים אחרונים",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "רשות. דיווחי קורבנות כופרה עובדים בלי מפתח. מפתח Pro חינמי מעלה את מגבלת הבקשות.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: דיווח {count}. גע בשורה כדי להציג את הארגון.",
+    "two": "{country}: {count} דיווחים. גע בשורה כדי להציג את הארגון.",
+    "other": "{country}: {count} דיווחים. גע בשורה כדי להציג את הארגון."
+  }
 }

@@ -35,6 +35,7 @@ import { createApplicationFirePerimeters } from './layers/perimeters.js';
 import { createGnssIntegrityLayer } from '../layers/gnss/index.js';
 import { createApplicationGhostMaps } from './layers/ghostMaps.js';
 import { createApplicationShipwrecks } from './layers/shipwrecks.js';
+import { createApplicationRansomwareVictims } from './layers/ransomware.js';
 import { createApplicationDroneAirspace } from './layers/droneAirspace.js';
 import { createNewsLayer } from '../layers/news/index.js';
 import { CONTEXT_SHOW_VIEW_EVENT } from '../ui/contextEvents.js';
@@ -198,6 +199,9 @@ export function createApplicationCatalog({
         }),
         createApplicationGhostMaps({ source: sources['s2-ghostmaps'] }),
         createApplicationShipwrecks({ source: sources.shipwrecks }),
+        createApplicationRansomwareVictims({
+          source: sources['ransomware-victims'],
+        }),
         createApplicationDroneAirspace({
           source: sources['drone-airspace'],
         }),

@@ -379,6 +379,24 @@ function satelliteFilterOption() {
   });
 }
 
+function normalizeRansomSectorOption(value) {
+  const text = String(value ?? '')
+    .trim()
+    .toLowerCase();
+  if (text === '' || text === 'all') return 'all';
+  return /^[a-z0-9](?:[a-z0-9-]{0,31})$/.test(text) ? text : null;
+}
+
+function encodeRansomSector(value) {
+  return value === 'all' ? 'a' : `s-${value}`;
+}
+
+function decodeRansomSector(value) {
+  if (value === 'a') return 'all';
+  if (/^s-[a-z0-9](?:[a-z0-9-]{0,31})$/.test(value)) return value.slice(2);
+  return null;
+}
+
 const OPTION_GROUPS = Object.freeze({
   // One view for every station network together: the US AQI (default) or
   // one rated pollutant. Providers are not part of the state.
@@ -711,6 +729,23 @@ const OPTION_GROUPS = Object.freeze({
       local: 'l',
     }),
   ]),
+  // Ransomware victim claims. Window and sector mirror the layer's chips.
+  // Spelled out here because this file runs in isolation in the token-ledger tests.
+  'ransomware-victims': Object.freeze([
+    enumOption('window', 'w', '72h', ['24h', '72h', '7d'], {
+      '24h': 'd',
+      '72h': '3',
+      '7d': 'w',
+    }),
+    Object.freeze({
+      key: 'sector',
+      token: 's',
+      defaultValue: 'all',
+      normalize: normalizeRansomSectorOption,
+      encode: encodeRansomSector,
+      decode: decodeRansomSector,
+    }),
+  ]),
 });
 
 export const SHARE_TRACKING_RESTORE_POLICIES = Object.freeze({
@@ -924,6 +959,12 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     token: '02',
     disposition: 'enabled+options',
     optionOwner: 'rail',
+  }),
+  Object.freeze({
+    id: 'ransomware-victims',
+    token: '03',
+    disposition: 'enabled+options',
+    optionOwner: 'ransomware-victims',
   }),
   Object.freeze({
     id: 'recent-imagery',

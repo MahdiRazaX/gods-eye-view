@@ -5527,5 +5527,32 @@
   "Imagery kind": "Тип знімків",
   "{name} day": "День {name}",
   "What am I seeing": "Що я бачу",
-  "true colour": "природні кольори"
+  "true colour": "природні кольори",
+  "Ransomware Victims": "Жертви програм-вимагачів",
+  "Ransomware claims are unavailable right now": "Заяви про програми-вимагачі зараз недоступні",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Це неперевірені заяви злочинних груп. Частина з них хибна. Кожна точка — лише країна жертви. Дані: ransomware.live",
+  "24h": "24 год",
+  "72h": "72 год",
+  "7 days": "7 днів",
+  "Victim claims": "Заяви про жертв",
+  "All sectors": "Усі галузі",
+  "All countries": "Усі країни",
+  "Leave this country's list": "Закрити список цієї країни",
+  "Tap a country to see the claims posted there.": "Натисніть країну, щоб побачити заяви, опубліковані там.",
+  "Loading claims…": "Завантаження заяв…",
+  "No claims in this window.": "Немає заяв за цей період.",
+  "Showing saved claims. The live feed did not answer.": "Показано збережені заяви. Живе джерело не відповіло.",
+  "Part of the feed did not answer, so this window can be short.": "Частина джерела не відповіла, тож цей період може бути неповним.",
+  "Some claims had no country, so they are not on the globe.": "У частини заяв не було країни, тож їх немає на глобусі.",
+  "Show name": "Показати назву",
+  "Show the organisation named in this claim": "Показати організацію, названу в цій заяві",
+  "Claims in {country}": "Заяви в {country}",
+  "Recent claims": "Нещодавні заяви",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Необов’язково. Заяви про жертв програм-вимагачів працюють без ключа. Безкоштовний ключ Pro підвищує ліміт запитів.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} заява. Натисніть рядок, щоб показати організацію.",
+    "few": "{country}: {count} заяви. Натисніть рядок, щоб показати організацію.",
+    "many": "{country}: {count} заяв. Натисніть рядок, щоб показати організацію.",
+    "other": "{country}: {count} заяви. Натисніть рядок, щоб показати організацію."
+  }
 }

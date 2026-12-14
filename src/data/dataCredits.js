@@ -157,6 +157,12 @@ export const DATA_CREDITS = [
     html: 'Earthquakes: Data courtesy of the U.S. Geological Survey',
   },
   {
+    key: 'ransomware-live',
+    html:
+      'Ransomware victim claims: <a href="https://www.ransomware.live/" target="_blank" rel="noopener">Data: ransomware.live</a>' +
+      ' — unverified claims posted by criminal groups; some are false',
+  },
+  {
     key: 'openseamap',
     html:
       'Sea marks overlay: ' +

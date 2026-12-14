@@ -5394,5 +5394,31 @@
   "Imagery kind": "Type d’imagerie",
   "{name} day": "Jour {name}",
   "What am I seeing": "Que vois-je",
-  "true colour": "couleurs réelles"
+  "true colour": "couleurs réelles",
+  "Ransomware Victims": "Victimes de rançongiciels",
+  "Ransomware claims are unavailable right now": "Les revendications de rançongiciel sont indisponibles pour le moment",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Ce sont des revendications non vérifiées publiées par des groupes criminels. Certaines sont fausses. Chaque point est seulement le pays de la victime. Données : ransomware.live",
+  "24h": "24 h",
+  "72h": "72 h",
+  "7 days": "7 jours",
+  "Victim claims": "Revendications de victimes",
+  "All sectors": "Tous les secteurs",
+  "All countries": "Tous les pays",
+  "Leave this country's list": "Quitter la liste de ce pays",
+  "Tap a country to see the claims posted there.": "Touchez un pays pour voir les revendications qui y ont été publiées.",
+  "Loading claims…": "Chargement des revendications…",
+  "No claims in this window.": "Aucune revendication sur cette période.",
+  "Showing saved claims. The live feed did not answer.": "Revendications enregistrées. La source en direct n’a pas répondu.",
+  "Part of the feed did not answer, so this window can be short.": "Une partie de la source n’a pas répondu, donc cette période peut être incomplète.",
+  "Some claims had no country, so they are not on the globe.": "Certaines revendications n’avaient pas de pays, elles ne sont donc pas sur le globe.",
+  "Show name": "Afficher le nom",
+  "Show the organisation named in this claim": "Afficher l’organisation nommée dans cette revendication",
+  "Claims in {country}": "Revendications en {country}",
+  "Recent claims": "Revendications récentes",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Facultatif. Les revendications de victimes de rançongiciel fonctionnent sans clé. Une clé Pro gratuite augmente la limite de requêtes.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country} : {count} revendication. Touchez une ligne pour afficher l’organisation.",
+    "many": "{country} : {count} revendications. Touchez une ligne pour afficher l’organisation.",
+    "other": "{country} : {count} revendications. Touchez une ligne pour afficher l’organisation."
+  }
 }

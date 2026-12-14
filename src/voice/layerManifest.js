@@ -502,6 +502,10 @@ export const VOICE_OFF_LAYERS = Object.freeze({
     'informational airspace layer; no room in the prompt budget',
   // Same budget: a historical wreck archive waits for room too.
   shipwrecks: 'historical shipwreck archive; no room in the prompt budget',
+  // Speaking a claim would read out the organisation name. The list keeps
+  // that name hidden until someone opens the row, so voice stays off.
+  'ransomware-victims':
+    'unverified criminal claims; voice would read organisation names',
   news: 'browsed in the News panel; voice tools are a later step',
   'wildlife-sightings':
     'community observation layer; no room in the prompt budget',

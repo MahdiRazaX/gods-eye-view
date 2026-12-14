@@ -5394,5 +5394,31 @@
   "Imagery kind": "Tipo de imagem",
   "{name} day": "Dia de {name}",
   "What am I seeing": "O que estou vendo",
-  "true colour": "cor real"
+  "true colour": "cor real",
+  "Ransomware Victims": "Vítimas de ransomware",
+  "Ransomware claims are unavailable right now": "As alegações de ransomware estão indisponíveis agora",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "São alegações não verificadas publicadas por grupos criminosos. Algumas são falsas. Cada ponto é só o país da vítima. Dados: ransomware.live",
+  "24h": "24 h",
+  "72h": "72 h",
+  "7 days": "7 dias",
+  "Victim claims": "Alegações de vítimas",
+  "All sectors": "Todos os setores",
+  "All countries": "Todos os países",
+  "Leave this country's list": "Sair da lista deste país",
+  "Tap a country to see the claims posted there.": "Toque um país para ver as alegações publicadas lá.",
+  "Loading claims…": "A carregar alegações…",
+  "No claims in this window.": "Nenhuma alegação neste período.",
+  "Showing saved claims. The live feed did not answer.": "A mostrar alegações guardadas. A fonte ao vivo não respondeu.",
+  "Part of the feed did not answer, so this window can be short.": "Parte da fonte não respondeu, por isso este período pode ficar curto.",
+  "Some claims had no country, so they are not on the globe.": "Algumas alegações não tinham país, por isso não estão no globo.",
+  "Show name": "Mostrar nome",
+  "Show the organisation named in this claim": "Mostrar a organização nomeada nesta alegação",
+  "Claims in {country}": "Alegações em {country}",
+  "Recent claims": "Alegações recentes",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Opcional. As alegações de vítimas de ransomware funcionam sem chave. Uma chave Pro gratuita aumenta o limite de pedidos.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} alegação. Toque uma linha para mostrar a organização.",
+    "many": "{country}: {count} alegações. Toque uma linha para mostrar a organização.",
+    "other": "{country}: {count} alegações. Toque uma linha para mostrar a organização."
+  }
 }

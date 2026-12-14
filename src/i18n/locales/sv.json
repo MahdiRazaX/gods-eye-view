@@ -5261,5 +5261,30 @@
   "Imagery kind": "Bildtyp",
   "{name} day": "{name}-dag",
   "What am I seeing": "Vad ser jag",
-  "true colour": "äkta färg"
+  "true colour": "äkta färg",
+  "Ransomware Victims": "Ransomwareoffer",
+  "Ransomware claims are unavailable right now": "Påståenden om ransomware är inte tillgängliga just nu",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Det här är overifierade påståenden från kriminella grupper. En del är falska. Varje punkt är bara offrets land. Data: ransomware.live",
+  "24h": "24 tim",
+  "72h": "72 tim",
+  "7 days": "7 dagar",
+  "Victim claims": "Offerpåståenden",
+  "All sectors": "Alla sektorer",
+  "All countries": "Alla länder",
+  "Leave this country's list": "Lämna det här landets lista",
+  "Tap a country to see the claims posted there.": "Peka på ett land för att se påståendena som publicerats där.",
+  "Loading claims…": "Läser in påståenden…",
+  "No claims in this window.": "Inga påståenden i det här intervallet.",
+  "Showing saved claims. The live feed did not answer.": "Visar sparade påståenden. Livekällan svarade inte.",
+  "Part of the feed did not answer, so this window can be short.": "En del av källan svarade inte, så intervallet kan vara ofullständigt.",
+  "Some claims had no country, so they are not on the globe.": "Vissa påståenden saknade land och finns därför inte på globen.",
+  "Show name": "Visa namn",
+  "Show the organisation named in this claim": "Visa organisationen som nämns i det här påståendet",
+  "Claims in {country}": "Påståenden i {country}",
+  "Recent claims": "Nya påståenden",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Valfritt. Påståenden om ransomwareoffer fungerar utan nyckel. En gratis Pro-nyckel höjer förfrågningsgränsen.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} påstående. Peka på en rad för att visa organisationen.",
+    "other": "{country}: {count} påståenden. Peka på en rad för att visa organisationen."
+  }
 }

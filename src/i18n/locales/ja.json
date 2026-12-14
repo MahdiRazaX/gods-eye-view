@@ -5128,5 +5128,29 @@
   "Imagery kind": "画像の種類",
   "{name} day": "{name}の日",
   "What am I seeing": "何が見えているか",
-  "true colour": "トゥルーカラー"
+  "true colour": "トゥルーカラー",
+  "Ransomware Victims": "ランサムウェアの被害",
+  "Ransomware claims are unavailable right now": "ランサムウェアの被害申告は今は取得できません",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "これは犯罪グループが投稿した未確認の被害申告です。偽りのものもあります。点は被害者の国だけを示します。データ: ransomware.live",
+  "24h": "24時間",
+  "72h": "72時間",
+  "7 days": "7日間",
+  "Victim claims": "被害の申告",
+  "All sectors": "すべての業種",
+  "All countries": "すべての国",
+  "Leave this country's list": "この国の一覧を閉じる",
+  "Tap a country to see the claims posted there.": "国をタップすると、そこで投稿された被害申告を見られます。",
+  "Loading claims…": "被害申告を読み込み中…",
+  "No claims in this window.": "この期間の被害申告はありません。",
+  "Showing saved claims. The live feed did not answer.": "保存した被害申告を表示しています。ライブの取得元は応答しませんでした。",
+  "Part of the feed did not answer, so this window can be short.": "取得元の一部が応答しなかったため、この期間は短く見えることがあります。",
+  "Some claims had no country, so they are not on the globe.": "国が無い被害申告は地球儀に出ていません。",
+  "Show name": "名称を表示",
+  "Show the organisation named in this claim": "この被害申告に書かれた組織名を表示",
+  "Claims in {country}": "{country}の被害申告",
+  "Recent claims": "最近の被害申告",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "任意です。ランサムウェア被害の申告は鍵なしで動きます。無料の Pro 鍵はリクエスト上限を上げます。",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "other": "{country}: 被害申告 {count} 件。行をタップすると組織名を表示します。"
+  }
 }

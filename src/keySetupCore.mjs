@@ -160,6 +160,16 @@ export const KEY_SETUP_KEYS = Object.freeze([
     clientExposed: true,
   }),
   Object.freeze({
+    id: 'ransomware-live',
+    title: 'RANSOMWARE.LIVE', // i18n-ignore: provider product name
+    unlocks: msg(
+      'Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.',
+    ),
+    getUrl: 'https://www.ransomware.live/api',
+    envVars: Object.freeze(['RANSOMWARE_LIVE_API_KEY']),
+    tier: 'free',
+  }),
+  Object.freeze({
     id: 'launch-library',
     title: 'LAUNCH LIBRARY', // i18n-ignore: provider product name
     unlocks: msg(

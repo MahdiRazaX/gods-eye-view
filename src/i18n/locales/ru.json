@@ -5527,5 +5527,32 @@
   "Imagery kind": "Тип снимков",
   "{name} day": "День {name}",
   "What am I seeing": "Что я вижу",
-  "true colour": "естественные цвета"
+  "true colour": "естественные цвета",
+  "Ransomware Victims": "Жертвы программ-вымогателей",
+  "Ransomware claims are unavailable right now": "Заявления о программах-вымогателях сейчас недоступны",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Это непроверенные заявления преступных групп. Часть из них ложная. Каждая точка — только страна жертвы. Данные: ransomware.live",
+  "24h": "24 ч",
+  "72h": "72 ч",
+  "7 days": "7 дней",
+  "Victim claims": "Заявления о жертвах",
+  "All sectors": "Все отрасли",
+  "All countries": "Все страны",
+  "Leave this country's list": "Закрыть список этой страны",
+  "Tap a country to see the claims posted there.": "Нажмите страну, чтобы увидеть заявления, опубликованные там.",
+  "Loading claims…": "Загрузка заявлений…",
+  "No claims in this window.": "Нет заявлений за этот срок.",
+  "Showing saved claims. The live feed did not answer.": "Показаны сохранённые заявления. Живой источник не ответил.",
+  "Part of the feed did not answer, so this window can be short.": "Часть источника не ответила, поэтому этот срок может быть неполным.",
+  "Some claims had no country, so they are not on the globe.": "У части заявлений не было страны, поэтому их нет на глобусе.",
+  "Show name": "Показать название",
+  "Show the organisation named in this claim": "Показать организацию, названную в этом заявлении",
+  "Claims in {country}": "Заявления в {country}",
+  "Recent claims": "Недавние заявления",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Необязательно. Заявления о жертвах программ-вымогателей работают без ключа. Бесплатный ключ Pro повышает лимит запросов.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} заявление. Нажмите строку, чтобы показать организацию.",
+    "few": "{country}: {count} заявления. Нажмите строку, чтобы показать организацию.",
+    "many": "{country}: {count} заявлений. Нажмите строку, чтобы показать организацию.",
+    "other": "{country}: {count} заявления. Нажмите строку, чтобы показать организацию."
+  }
 }
