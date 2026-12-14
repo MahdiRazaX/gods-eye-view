@@ -377,6 +377,7 @@ export const SHARE_VIEW_LAYER_OPTION_ABSENT = Object.freeze({
     international: true,
   }),
   'wildlife-sightings': Object.freeze({ confirmed: false, taxa: 'all' }),
+  'ransomware-victims': Object.freeze({ window: '72h', sector: 'all' }),
 });
 
 /** The frozen meaning of an omitted option; unlisted options are always written. */

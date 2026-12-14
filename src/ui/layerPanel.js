@@ -160,6 +160,7 @@ const PANEL_GROUPS = [
       'local-firms',
       'fire-perimeters',
       'gnss-integrity',
+      'ransomware-victims',
       's2-ghostmaps',
       'shipwrecks',
       'news',

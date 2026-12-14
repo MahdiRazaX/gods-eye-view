@@ -5394,5 +5394,31 @@
   "Imagery kind": "Tipo di immagini",
   "{name} day": "Giorno {name}",
   "What am I seeing": "Cosa sto vedendo",
-  "true colour": "colori reali"
+  "true colour": "colori reali",
+  "Ransomware Victims": "Vittime di ransomware",
+  "Ransomware claims are unavailable right now": "Le rivendicazioni ransomware non sono disponibili ora",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Sono rivendicazioni non verificate pubblicate da gruppi criminali. Alcune sono false. Ogni punto è solo il paese della vittima. Dati: ransomware.live",
+  "24h": "24 h",
+  "72h": "72 h",
+  "7 days": "7 giorni",
+  "Victim claims": "Rivendicazioni sulle vittime",
+  "All sectors": "Tutti i settori",
+  "All countries": "Tutti i paesi",
+  "Leave this country's list": "Esci dall’elenco di questo paese",
+  "Tap a country to see the claims posted there.": "Tocca un paese per vedere le rivendicazioni pubblicate lì.",
+  "Loading claims…": "Caricamento delle rivendicazioni…",
+  "No claims in this window.": "Nessuna rivendicazione in questo periodo.",
+  "Showing saved claims. The live feed did not answer.": "Rivendicazioni salvate. La fonte in diretta non ha risposto.",
+  "Part of the feed did not answer, so this window can be short.": "Parte della fonte non ha risposto, quindi questo periodo può essere incompleto.",
+  "Some claims had no country, so they are not on the globe.": "Alcune rivendicazioni non avevano un paese e non sono sul globo.",
+  "Show name": "Mostra nome",
+  "Show the organisation named in this claim": "Mostra l’organizzazione nominata in questa rivendicazione",
+  "Claims in {country}": "Rivendicazioni in {country}",
+  "Recent claims": "Rivendicazioni recenti",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Facoltativo. Le rivendicazioni sulle vittime di ransomware funzionano senza chiave. Una chiave Pro gratuita alza il limite di richieste.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} rivendicazione. Tocca una riga per mostrare l’organizzazione.",
+    "many": "{country}: {count} rivendicazioni. Tocca una riga per mostrare l’organizzazione.",
+    "other": "{country}: {count} rivendicazioni. Tocca una riga per mostrare l’organizzazione."
+  }
 }

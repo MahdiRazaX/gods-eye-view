@@ -5261,5 +5261,30 @@
   "Imagery kind": "Bildart",
   "{name} day": "{name}-Tag",
   "What am I seeing": "Was sehe ich",
-  "true colour": "Echtfarben"
+  "true colour": "Echtfarben",
+  "Ransomware Victims": "Ransomware-Opfer",
+  "Ransomware claims are unavailable right now": "Angaben zu Ransomware sind gerade nicht verfügbar",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Das sind ungeprüfte Behauptungen krimineller Gruppen. Manche sind falsch. Jeder Punkt ist nur das Land des Opfers. Daten: ransomware.live",
+  "24h": "24 Std.",
+  "72h": "72 Std.",
+  "7 days": "7 Tage",
+  "Victim claims": "Opfermeldungen",
+  "All sectors": "Alle Branchen",
+  "All countries": "Alle Länder",
+  "Leave this country's list": "Diese Länderliste schließen",
+  "Tap a country to see the claims posted there.": "Tippe ein Land an, um die dort veröffentlichten Behauptungen zu sehen.",
+  "Loading claims…": "Angaben werden geladen…",
+  "No claims in this window.": "Keine Angaben in diesem Zeitraum.",
+  "Showing saved claims. The live feed did not answer.": "Gespeicherte Angaben. Die aktuelle Quelle hat nicht geantwortet.",
+  "Part of the feed did not answer, so this window can be short.": "Ein Teil der Quelle hat nicht geantwortet, daher kann dieser Zeitraum unvollständig sein.",
+  "Some claims had no country, so they are not on the globe.": "Manche Angaben hatten kein Land und stehen deshalb nicht auf dem Globus.",
+  "Show name": "Name zeigen",
+  "Show the organisation named in this claim": "Die in dieser Angabe genannte Organisation zeigen",
+  "Claims in {country}": "Angaben in {country}",
+  "Recent claims": "Neue Angaben",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Optional. Angaben zu Ransomware-Opfern funktionieren ohne Schlüssel. Ein kostenloser Pro-Schlüssel erhöht das Anfragelimit.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} Angabe. Tippe eine Zeile an, um die Organisation zu zeigen.",
+    "other": "{country}: {count} Angaben. Tippe eine Zeile an, um die Organisation zu zeigen."
+  }
 }

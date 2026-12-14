@@ -5394,5 +5394,31 @@
   "Imagery kind": "Tipo de imagen",
   "{name} day": "Día de {name}",
   "What am I seeing": "Qué estoy viendo",
-  "true colour": "color real"
+  "true colour": "color real",
+  "Ransomware Victims": "Víctimas de ransomware",
+  "Ransomware claims are unavailable right now": "Las denuncias de ransomware no están disponibles ahora",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "Son denuncias sin verificar publicadas por grupos criminales. Algunas son falsas. Cada punto es solo el país de la víctima. Datos: ransomware.live",
+  "24h": "24 h",
+  "72h": "72 h",
+  "7 days": "7 días",
+  "Victim claims": "Denuncias de víctimas",
+  "All sectors": "Todos los sectores",
+  "All countries": "Todos los países",
+  "Leave this country's list": "Salir de la lista de este país",
+  "Tap a country to see the claims posted there.": "Toca un país para ver las denuncias publicadas allí.",
+  "Loading claims…": "Cargando denuncias…",
+  "No claims in this window.": "No hay denuncias en este periodo.",
+  "Showing saved claims. The live feed did not answer.": "Mostrando denuncias guardadas. La fuente en vivo no respondió.",
+  "Part of the feed did not answer, so this window can be short.": "Parte de la fuente no respondió, así que este periodo puede quedar corto.",
+  "Some claims had no country, so they are not on the globe.": "Algunas denuncias no tenían país, así que no están en el globo.",
+  "Show name": "Mostrar nombre",
+  "Show the organisation named in this claim": "Mostrar la organización nombrada en esta denuncia",
+  "Claims in {country}": "Denuncias en {country}",
+  "Recent claims": "Denuncias recientes",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "Opcional. Las denuncias de víctimas de ransomware funcionan sin clave. Una clave Pro gratuita sube el límite de peticiones.",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "one": "{country}: {count} denuncia. Toca una fila para mostrar la organización.",
+    "many": "{country}: {count} denuncias. Toca una fila para mostrar la organización.",
+    "other": "{country}: {count} denuncias. Toca una fila para mostrar la organización."
+  }
 }

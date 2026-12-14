@@ -5128,5 +5128,29 @@
   "Imagery kind": "影像類型",
   "{name} day": "{name} 日",
   "What am I seeing": "我看到的是什麼",
-  "true colour": "真彩色"
+  "true colour": "真彩色",
+  "Ransomware Victims": "勒索軟件受害者",
+  "Ransomware claims are unavailable right now": "勒索軟件受害者聲明暫時無法獲取",
+  "These are unverified claims posted by criminal groups. Some are false. Each dot is only the victim's country. Data: ransomware.live": "這些是犯罪團伙發布的未經核實聲明，其中有些是假的。每個點只表示受害者所在的國家。數據：ransomware.live",
+  "24h": "24 小時",
+  "72h": "72 小時",
+  "7 days": "7 天",
+  "Victim claims": "受害者聲明",
+  "All sectors": "全部行業",
+  "All countries": "全部國家",
+  "Leave this country's list": "離開這個國家的列表",
+  "Tap a country to see the claims posted there.": "點一個國家，查看在那裡發布的聲明。",
+  "Loading claims…": "正在加載聲明…",
+  "No claims in this window.": "這個時間範圍內沒有聲明。",
+  "Showing saved claims. The live feed did not answer.": "正在顯示已保存的聲明。實時來源沒有應答。",
+  "Part of the feed did not answer, so this window can be short.": "來源有一部分沒有應答，所以這個時間範圍可能不完整。",
+  "Some claims had no country, so they are not on the globe.": "有些聲明沒有國家，所以不會出現在地球上。",
+  "Show name": "顯示名稱",
+  "Show the organisation named in this claim": "顯示這條聲明裡的組織名稱",
+  "Claims in {country}": "{country}的聲明",
+  "Recent claims": "最近的聲明",
+  "Optional. Ransomware victim claims work without a key. A free Pro key raises the request limit.": "可選。勒索軟件受害者聲明不需要密鑰。免費的 Pro 密鑰可以提高請求上限。",
+  "{country}: {count} claims. Tap a row to show the organisation.": {
+    "other": "{country}：{count} 條聲明。點一行可顯示組織名稱。"
+  }
 }
