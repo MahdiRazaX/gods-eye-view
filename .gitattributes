@@ -12,6 +12,18 @@
 # Shell launchers must stay LF to run at all.
 *.sh text eol=lf
 
+# The hosted preview pack leaves these out (git archive export-ignore).
+# A normal checkout still has them. The preview build loads the pictures
+# and models from the public repository; see src/preview/remoteAssets.js.
+docs/media/** export-ignore
+public/sprites/*.webp export-ignore
+public/models/iss.glb export-ignore
+public/models/tiangong.glb export-ignore
+public/events/bhote-koshi-2026/*.webp export-ignore
+public/events/bhote-koshi-2026/*.png export-ignore
+public/events/bhote-koshi-2026/*.jpg export-ignore
+scripts/fixtures/voice/*.wav export-ignore
+
 # Assets Git must never rewrite.
 *.gif binary
 *.png binary

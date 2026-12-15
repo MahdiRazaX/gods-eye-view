@@ -5156,6 +5156,7 @@
       "src/app/layers/militaryInstallations.js",
       "src/app/layers/ot.js",
       "src/app/layers/overlayHost.js",
+      "src/preview/remoteAssets.js",
       "src/app/layers/perimeters.js",
       "src/app/layers/radio.js",
       "src/app/layers/rail.js",
@@ -6833,6 +6834,7 @@
       "src/app/layers/militaryInstallations.js",
       "src/app/layers/ot.js",
       "src/app/layers/overlayHost.js",
+      "src/preview/remoteAssets.js",
       "src/app/layers/perimeters.js",
       "src/app/layers/radio.js",
       "src/app/layers/rail.js",
@@ -10446,6 +10448,7 @@
     "modules": [
       "src/app/layers/fleetModels.js",
       "src/app/layers/overlayHost.js",
+      "src/preview/remoteAssets.js",
       "src/celestialRing.js",
       "src/cyberSonar.js",
       "src/data/aircraftClass.js",

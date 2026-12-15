@@ -1,4 +1,5 @@
 import { analystRecordLimit } from './analystRecordLimit.js';
+import { remoteAssetUrl } from '../preview/remoteAssets.js';
 import { isFollowing } from './followed.js';
 import { isPointerFree } from './inputOwnership.js';
 import {
@@ -833,7 +834,11 @@ export function createEvidenceFrame(observation, poster = null, options = {}) {
 }
 
 function eventAsset(path) {
-  return `${EVENT_ASSET_ROOT}${String(path || '').replace(/^\/+/, '')}`;
+  const relative = `events/bhote-koshi-2026/${String(path || '').replace(/^\/+/, '')}`;
+  return (
+    remoteAssetUrl(relative) ??
+    `${EVENT_ASSET_ROOT}${String(path || '').replace(/^\/+/, '')}`
+  );
 }
 
 function cancellationError() {
