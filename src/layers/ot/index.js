@@ -191,6 +191,39 @@ export function createOtLayer({
         card.append(advisoryLink);
       }
     }
+    const addCase = doc.createElement('div');
+    addCase.setAttribute('role', 'button');
+    addCase.tabIndex = 0;
+    addCase.textContent = 'Add to case'; // i18n-ignore
+    addCase.style.cssText =
+      'display:inline-block;margin-top:8px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer';
+    addCase.addEventListener('click', () => {
+      doc.dispatchEvent(
+        new CustomEvent('gev-add-case', {
+          detail: {
+            kind: 'ot',
+            title: site.name,
+            source: 'OT / Critical Infrastructure',
+            caveat: isLit(site)
+              ? 'A red site is a reported attack on an organisation with a similar name. It is not proof this plant was compromised.'
+              : '',
+            location: {
+              latitude: site.latitude,
+              longitude: site.longitude,
+              label: site.name,
+              approximate: !site.address,
+              note: addressText(site),
+            },
+            lines: [
+              site.operator ? `Operator: ${site.operator}` : '',
+              site.kind ? `Type: ${site.kind}` : '',
+              addressText(site),
+            ].filter(Boolean),
+          },
+        }),
+      );
+    });
+    card.append(addCase);
     if (safeUrl(site.sourceUrl)) {
       const sourceLink = doc.createElement('a');
       sourceLink.href = safeUrl(site.sourceUrl);
@@ -303,6 +336,22 @@ export function createOtLayer({
         if (controller.signal.aborted || request !== controller || !enabled)
           return false;
         sites = Array.isArray(snapshot?.sites) ? snapshot.sites : [];
+        const lit = sites.filter(isLit).slice(0, 40);
+        globalThis.document?.dispatchEvent?.(
+          new CustomEvent('gev-cyber-feed', {
+            detail: {
+              source: 'OT plants',
+              records: lit.map((site) => ({
+                id: site.id,
+                title: site.name,
+                country: site.country,
+                sector: site.claimSector || site.kind,
+                org: site.operator || site.name,
+                text: `${site.name} ${site.operator || ''} ${site.claimSector || ''}`,
+              })),
+            },
+          }),
+        );
         counts = snapshot?.counts || {};
         advisories = Array.isArray(snapshot?.advisories)
           ? snapshot.advisories

@@ -8,6 +8,7 @@ import {
   RANSOM_WINDOWS,
   normalizeRansomSector,
   claimPoint,
+  ransomCountryCentre,
   ransomMarkerPixelSize,
   summarizeRansomClaims,
 } from './records.js';
@@ -254,6 +255,33 @@ export function createRansomwareVictimsLayer({
     };
     addInvestigate('organisation', claim.victim);
     addInvestigate('domain', claim.domain);
+    const addCase = doc.createElement('div');
+    addCase.setAttribute('role', 'button');
+    addCase.tabIndex = 0;
+    addCase.textContent = 'Add to case'; // i18n-ignore
+    addCase.style.cssText =
+      'display:inline-block;margin:6px 8px 6px 0;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.08);cursor:pointer';
+    addCase.addEventListener('click', () => {
+      doc.dispatchEvent(
+        new CustomEvent('gev-add-case', {
+          detail: {
+            kind: 'ransomware',
+            title: claim.victim || claim.domain || 'Ransomware claim', // i18n-ignore
+            source: 'ransomware.live',
+            sourceUrl: 'https://www.ransomware.live/',
+            caveat:
+              'These are unverified claims posted by criminal groups. Some are false.',
+            lines: [
+              claim.sector ? `Sector: ${claim.sector}` : '',
+              claim.group ? `Group: ${claim.group}` : '',
+              claim.country ? `Country: ${claim.country}` : '',
+              claim.domain ? `Website: ${claim.domain}` : '',
+            ].filter(Boolean),
+          },
+        }),
+      );
+    });
+    investigateRow.append(addCase);
     _card.append(investigateRow);
     const lines = [
       `${t('Sector')}: ${claim.sector}`,
@@ -461,6 +489,24 @@ export function createRansomwareVictimsLayer({
         _loading = false;
         paint();
         notify();
+        globalThis.document?.dispatchEvent?.(
+          new CustomEvent('gev-cyber-feed', {
+            detail: {
+              source: 'ransomware.live',
+              records: _claims.slice(0, 80).map((claim) => ({
+                id: claim.id,
+                title: claim.victim || claim.domain || claim.country,
+                country: claim.country,
+                countryName: countryLabel(claim.country),
+                sector: claim.sector,
+                domain: claim.domain,
+                org: claim.victim,
+                text: `${claim.victim || ''} ${claim.group || ''} ${claim.sector || ''}`,
+                location: ransomCountryCentre(claim.country),
+              })),
+            },
+          }),
+        );
         return true;
       } catch (error) {
         if (request.signal.aborted || _request !== request || !_enabled)

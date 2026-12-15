@@ -2,6 +2,22 @@ import { createCyberMarkerImage } from '../layers/cyber/markers.js';
 import { rankKev, severityColor } from '../layers/cyber/kevRank.js';
 import { vendorAdvisoryUrl } from '../layers/cyber/cvePlace.js';
 import { t } from '../i18n/index.js';
+import {
+  activeCase,
+  addWatch,
+  caseMarkdown,
+  caseReportHtml,
+  createCase,
+  exportCaseJson,
+  feedsFromCyberState,
+  importCaseJson,
+  loadCaseStore,
+  markMatchSeen,
+  pinItem,
+  saveCaseStore,
+  setCaseNotes,
+  unseenMatches,
+} from './cyberCases.js';
 
 /** Turn a bare year-number into a CVE id, and trim the rest. */
 export function normalizeLookup(raw) {
@@ -107,7 +123,7 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   const style = documentRef.createElement('style');
   style.id = 'cyber-intel-style';
   style.textContent =
-    '#cyber-intel-panel{position:fixed;z-index:24;box-sizing:border-box;top:118px;left:392px;right:auto;bottom:168px;width:min(400px,calc(100vw - 408px));max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:12px 14px;border:1px solid rgba(158,203,255,.28);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.5);background:#101826;color:#e7eef8;font:13px/1.4 system-ui,sans-serif}#cyber-intel-body{overflow:auto;min-height:0;flex:1}#cyber-threat-summary-panel,#cyber-intel-legend-panel{position:static;width:auto;max-height:none;margin-top:8px;padding:0;background:transparent;color:inherit}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-tab-bar{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;z-index:2;padding-bottom:8px;background:#101826}#cyber-intel-panel .cyber-tab-bar button{flex:0 0 auto;margin:0;padding:4px 8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:transparent;color:#e7eef8;font:12px/1.2 system-ui,sans-serif;cursor:pointer}#cyber-intel-panel .cyber-tab-bar button[aria-pressed="true"]{background:#1d4e89;border-color:#1d4e89}.cyber-about{margin:6px 0}.cyber-about summary{cursor:pointer;color:#9ecbff}.cyber-intel-detail-row{margin:2px 0}#cyber-intel-legend-panel.cyber-legend-collapsed #cyber-intel-map-legend-content{display:none}#cyber-intel-panel[data-cyber-tab="overview"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="overview"]),#cyber-intel-panel[data-cyber-tab="vulnerabilities"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="vulnerabilities"]),#cyber-intel-panel[data-cyber-tab="outages"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="outages"]),#cyber-intel-panel[data-cyber-tab="attacks"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="attacks"]),#cyber-intel-panel[data-cyber-tab="lookups"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="lookups"]),#cyber-intel-panel[data-cyber-tab="layers"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="layers"]),#cyber-intel-panel[data-cyber-tab="investigate"] [data-cyber-tab-panel]:not([data-cyber-tab-panel="investigate"]){display:none}#cyber-intel-panel:not([data-cyber-tab="attacks"]) #cyber-threat-summary-panel,#cyber-intel-panel:not([data-cyber-tab="key"]) #cyber-intel-legend-panel{display:none}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:46vh;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(8,14,24,.96);color:#e7eef8;font:13px/1.4 system-ui,sans-serif}@media (max-width:1100px){#cyber-intel-panel{left:8px;width:min(400px,calc(100vw - 16px))}}@media (max-width:760px){#cyber-intel-panel{top:96px;left:8px;right:56px;bottom:auto;width:auto;max-height:46vh}}';
+    '#cyber-intel-panel{position:fixed;z-index:24;box-sizing:border-box;left:12px;right:12px;bottom:calc(156px + var(--world-timeline-lift, 0px));top:auto;width:auto;height:36vh;max-height:36vh;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px 10px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.72));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));box-shadow:var(--glass-elevation, 0 10px 30px rgba(0,0,0,.42));color:var(--text-primary, #e8eaed);font:13px/1.4 var(--font-sans, Inter, system-ui, sans-serif)}#cyber-intel-panel.cyber-drawer-collapsed{height:auto;max-height:none;padding-bottom:8px}#cyber-intel-panel.cyber-drawer-collapsed #cyber-intel-body,#cyber-intel-panel.cyber-drawer-collapsed #cyber-threat-summary-panel,#cyber-intel-panel.cyber-drawer-collapsed #cyber-intel-legend-panel{display:none}#cyber-intel-chrome{display:flex;align-items:center;gap:8px;min-width:0}#cyber-intel-body{overflow:auto;min-height:0;flex:1;padding-top:8px}#cyber-threat-summary-panel,#cyber-intel-legend-panel{position:static;width:auto;max-height:none;margin-top:8px;padding:0;background:transparent;color:inherit}#cyber-intel-panel h3,#cyber-intel-legend-panel h3,#cyber-threat-summary-panel h3{margin:0 0 8px;font-size:13px;letter-spacing:.04em}#cyber-intel-panel button,#cyber-intel-legend-panel button,#cyber-threat-summary-panel button{margin:0 6px 6px 0;padding:6px 12px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:999px;background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:12px/1.2 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer}#cyber-intel-panel button:hover,#cyber-intel-legend-panel button:hover{background:var(--glass-well-hover, rgba(255,255,255,.09));border-color:var(--glass-border-hover, rgba(255,255,255,.18))}#cyber-intel-panel input,#cyber-intel-panel textarea,#cyber-intel-panel select{margin:0;padding:7px 10px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--btn-radius, 10px);background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:13px/1.3 var(--font-sans, Inter, system-ui, sans-serif)}#cyber-intel-panel input::placeholder,#cyber-intel-panel textarea::placeholder{color:var(--text-dim, rgba(232,234,237,.3))}#cyber-intel-panel input:focus,#cyber-intel-panel textarea:focus,#cyber-intel-panel select:focus{outline:none;border-color:var(--glass-border-focus, rgba(170,232,255,.55));box-shadow:var(--glass-focus-ring, 0 0 0 3px rgba(150,225,255,.14))}#cyber-intel-panel .cyber-intel-search-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cyber-intel-panel .cyber-intel-search-form input,#cyber-intel-panel .cyber-intel-search-form select{flex:1 1 160px;min-width:0}#cyber-intel-panel table,#cyber-threat-summary-panel table{width:100%;border-collapse:collapse}#cyber-intel-panel a,#cyber-threat-summary-panel a{color:#9ecbff}.cyber-tab-bar{display:flex;flex:1;flex-wrap:wrap;gap:4px;min-width:0}#cyber-intel-panel .cyber-drawer-toggle,#cyber-intel-panel .cyber-tab-bar button{margin:0}#cyber-intel-panel .cyber-tab-bar button[aria-pressed="true"]{border-color:var(--accent, #00d4ff);color:var(--accent, #00d4ff);background:var(--accent-dim, rgba(0,212,255,.15))}.cyber-about{margin:6px 0}.cyber-about summary{cursor:pointer;color:#9ecbff}.cyber-intel-detail-row{margin:2px 0}.cyber-overview-grid{display:grid;grid-template-columns:1fr;gap:2px 18px}.cyber-overview-grid>h3{grid-column:1 / -1}.cyber-investigate-grid{display:grid;grid-template-columns:1fr;gap:8px 16px}#cyber-intel-legend-panel.cyber-legend-collapsed #cyber-intel-map-legend-content{display:none}#cyber-intel-panel [data-cyber-tab-panel]{display:none}#cyber-intel-panel[data-cyber-tab="overview"] [data-cyber-tab-panel="overview"],#cyber-intel-panel[data-cyber-tab="vulnerabilities"] [data-cyber-tab-panel="vulnerabilities"],#cyber-intel-panel[data-cyber-tab="outages"] [data-cyber-tab-panel="outages"],#cyber-intel-panel[data-cyber-tab="attacks"] [data-cyber-tab-panel="attacks"],#cyber-intel-panel[data-cyber-tab="lookups"] [data-cyber-tab-panel="lookups"],#cyber-intel-panel[data-cyber-tab="layers"] [data-cyber-tab-panel="layers"],#cyber-intel-panel[data-cyber-tab="investigate"] [data-cyber-tab-panel="investigate"],#cyber-intel-panel[data-cyber-tab="cases"] [data-cyber-tab-panel="cases"]{display:block}#cyber-intel-panel:not([data-cyber-tab="attacks"]) #cyber-threat-summary-panel,#cyber-intel-panel:not([data-cyber-tab="key"]) #cyber-intel-legend-panel{display:none}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:40vh;overflow:auto;padding:12px 14px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.78));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));color:var(--text-primary, #e8eaed);font:13px/1.4 var(--font-sans, Inter, system-ui, sans-serif)}@media (min-width:900px){  .cyber-overview-grid{grid-template-columns:1fr 1fr}  #cyber-intel-panel:not(.cyber-drawer-collapsed) .cyber-investigate-grid{grid-template-columns:1fr 1fr}}@media (max-width:760px){  #cyber-intel-panel{left:8px;right:8px;bottom:calc(188px + var(--world-timeline-lift, 0px));height:auto;max-height:34vh}  .cyber-overview-grid,#cyber-intel-panel:not(.cyber-drawer-collapsed) .cyber-investigate-grid{grid-template-columns:1fr}}';
   documentRef.head?.append?.(style);
   const section = (id) => {
     const node = documentRef.createElement('section');
@@ -116,9 +132,11 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
     return node;
   };
   const panel = section('cyber-intel-panel');
+  const chrome = documentRef.createElement('div');
+  chrome.id = 'cyber-intel-chrome';
   const body = documentRef.createElement('div');
   body.id = 'cyber-intel-body';
-  panel.append(body);
+  panel.append(chrome, body);
   const legend = section('cyber-intel-legend-panel');
   legend.classList.add('cyber-legend-collapsed');
   const legendButton = documentRef.createElement('div');
@@ -147,6 +165,7 @@ export class CyberIntelPanel {
   constructor({ documentRef = globalThis.document } = {}) {
     this.document = documentRef;
     this.panel = documentRef?.getElementById?.('cyber-intel-panel') || null;
+    this.chrome = documentRef?.getElementById?.('cyber-intel-chrome') || null;
     this.body = documentRef?.getElementById?.('cyber-intel-body') || null;
     this.legendPanel =
       documentRef?.getElementById?.('cyber-intel-legend-panel') || null;
@@ -178,12 +197,31 @@ export class CyberIntelPanel {
     this._otxResultsOpen = false;
     this._lastState = null;
     this._cyberTab = 'overview';
+    this._drawerOpen = false;
+    try {
+      const saved = globalThis.localStorage?.getItem('gev:cyber-drawer:v1');
+      if (saved === 'open') this._drawerOpen = true;
+      if (saved === 'closed') this._drawerOpen = false;
+    } catch {
+      this._drawerOpen = false;
+    }
     this._investigateTrail = [];
     this._investigateIndex = -1;
     this._investigateCache = new Map();
     this._investigateResult = null;
     this._investigatePending = false;
     this._investigateError = '';
+    this._caseStorage = null;
+    try {
+      this._caseStorage = globalThis.localStorage;
+    } catch {
+      this._caseStorage = null;
+    }
+    this._cases = loadCaseStore(this._caseStorage);
+    this._extraFeeds = [];
+    this._matches = [];
+    this._caseFocus = 0;
+    this._caseNotice = '';
   }
 
   mount(layer) {
@@ -196,6 +234,12 @@ export class CyberIntelPanel {
       return;
     layer.setThreatIntelListener((state) => this.render(state));
     this._onBodyClick = (event) => {
+      const drawer = event.target?.closest?.('[data-cyber-drawer]');
+      if (drawer) {
+        this._setDrawerOpen(!this._drawerOpen);
+        return;
+      }
+      if (this._handleCaseClick(event)) return;
       if (this._handleInvestigateClick(event)) return;
       const tab = event.target?.closest?.('[data-cyber-tab]');
       if (tab?.dataset?.cyberTab && !tab.dataset.cveId) {
@@ -405,6 +449,51 @@ export class CyberIntelPanel {
         void layer.getThreatIntelState().onShodanAreaSearch?.(query || '');
         return;
       }
+      const caseCreate = event.target?.closest?.('[data-case-create]');
+      if (caseCreate) {
+        event.preventDefault();
+        const title = caseCreate.querySelector(
+          'input[name="case-name"]',
+        )?.value;
+        createCase(this._cases, title);
+        this._persistCases();
+        this._caseNotice = 'Case created.';
+        this._cyberTab = 'cases';
+        this.render(this._lastState);
+        return;
+      }
+      const watchAdd = event.target?.closest?.('[data-watch-add]');
+      if (watchAdd) {
+        event.preventDefault();
+        const term = watchAdd.querySelector('input[name="watch-query"]')?.value;
+        const kind = watchAdd.querySelector('select[name="watch-kind"]')?.value;
+        const saved = addWatch(this._cases, term, kind);
+        if (saved) {
+          this._persistCases();
+          this._caseNotice = `Watching ${saved.label}.`;
+        }
+        this.render(this._lastState);
+        return;
+      }
+      const caseImport = event.target?.closest?.('[data-case-import]');
+      if (caseImport) {
+        event.preventDefault();
+        const file = caseImport.querySelector('input[name="case-file"]')
+          ?.files?.[0];
+        if (!file || typeof file.text !== 'function') return;
+        void file.text().then((text) => {
+          const imported = importCaseJson(this._cases, text);
+          this._caseNotice = imported
+            ? `Imported ${imported.name}.`
+            : 'That file is not a case.';
+          if (imported) {
+            this._persistCases();
+            this._showCaseOnGlobe();
+          }
+          this.render(this._lastState);
+        });
+        return;
+      }
       const investigateForm = event.target?.closest?.(
         '[data-investigate-search]',
       );
@@ -436,6 +525,7 @@ export class CyberIntelPanel {
       void layer.getThreatIntelState().onOtxLookup?.(parsed.value, 'auto');
     };
     this._onDevicePopupClick = (event) => {
+      if (this._handleCaseClick(event)) return;
       if (this._handleInvestigateClick(event)) return;
       const otxButton = event.target?.closest?.('[data-otx-lookup]');
       if (otxButton) {
@@ -449,6 +539,7 @@ export class CyberIntelPanel {
     };
     this.devicePopup?.addEventListener('click', this._onDevicePopupClick);
     this.body.addEventListener('click', this._onBodyClick);
+    this.chrome?.addEventListener('click', this._onBodyClick);
     this.threatSummaryPanel?.addEventListener('click', this._onBodyClick);
     this.body.addEventListener('submit', this._onBodySubmit);
     this._onInvestigateEvent = (event) => {
@@ -459,6 +550,22 @@ export class CyberIntelPanel {
       'gev-investigate',
       this._onInvestigateEvent,
     );
+    this._onCaseFeed = (event) => {
+      const detail = event?.detail;
+      if (!detail?.source || !Array.isArray(detail.records)) return;
+      this._extraFeeds = [
+        { source: detail.source, records: detail.records },
+        ...this._extraFeeds.filter((feed) => feed.source !== detail.source),
+      ].slice(0, 8);
+      if (this._lastState) this.render(this._lastState);
+    };
+    this._onAddCase = (event) => {
+      const draft = event?.detail;
+      if (!draft?.title) return;
+      this._pinDraft(draft);
+    };
+    this.document.addEventListener?.('gev-cyber-feed', this._onCaseFeed);
+    this.document.addEventListener?.('gev-add-case', this._onAddCase);
     this.panel.addEventListener('click', this._onPanelClick);
     this.legendPanel?.addEventListener('click', this._onLegendClick);
     this.threatSummaryPanel?.addEventListener(
@@ -831,6 +938,10 @@ export class CyberIntelPanel {
     title.textContent = item.cveId;
     const investigateOpenCve = this._investigateChip('cve', item.cveId);
     if (investigateOpenCve) card.append(investigateOpenCve);
+    const addCveCase = element(this.document, 'button', '', 'Add to case');
+    addCveCase.type = 'button';
+    addCveCase.dataset.addCase = 'cve';
+    card.append(addCveCase);
     card.append(title);
     const product = doc.createElement('p');
     product.style.margin = '6px 0';
@@ -2168,6 +2279,453 @@ export class CyberIntelPanel {
     }
   }
 
+  _setDrawerOpen(open) {
+    this._drawerOpen = open === true;
+    try {
+      globalThis.localStorage?.setItem(
+        'gev:cyber-drawer:v1',
+        this._drawerOpen ? 'open' : 'closed',
+      );
+    } catch {
+      /* the drawer still toggles for this visit */
+    }
+    if (this._lastState) this.render(this._lastState);
+  }
+
+  _persistCases() {
+    saveCaseStore(this._caseStorage, this._cases);
+  }
+
+  _pinDraft(draft) {
+    if (!this._lastState?.enabled) return;
+    if (!activeCase(this._cases)) createCase(this._cases, 'Untitled case');
+    pinItem(this._cases, draft);
+    this._persistCases();
+    this._caseNotice = `Added ${draft.title} to ${activeCase(this._cases)?.name || 'the case'}.`;
+    this._cyberTab = 'cases';
+    if (this.panel) this.panel.dataset.cyberTab = 'cases';
+    this._showCaseOnGlobe();
+    this.render(this._lastState);
+  }
+
+  _casePlaces() {
+    return (activeCase(this._cases)?.items || [])
+      .map((item) => item.location)
+      .filter(Boolean);
+  }
+
+  _showCaseOnGlobe() {
+    const places = this._casePlaces();
+    if (!places.length) return;
+    if (this._caseFocus >= places.length) this._caseFocus = 0;
+    this.layer?.getThreatIntelState?.().onShowCase?.(places, this._caseFocus);
+  }
+
+  _mapSnapshot() {
+    try {
+      const canvas = this.document.querySelector?.('canvas');
+      return canvas?.toDataURL?.('image/jpeg', 0.7) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  _openCaseReport() {
+    const folder = activeCase(this._cases);
+    if (!folder) return;
+    const html = caseReportHtml(folder, this._mapSnapshot());
+    const existing = this.document.getElementById?.('gev-case-report');
+    existing?.remove();
+    const frame = this.document.createElement('div');
+    frame.id = 'gev-case-report';
+    frame.style.cssText =
+      'position:fixed;z-index:80;inset:16px;overflow:auto;background:#f4f7fb;color:#14202b;border-radius:12px;padding:12px';
+    const bar = this.document.createElement('div');
+    const print = element(this.document, 'button', '', 'Print or save as PDF');
+    print.type = 'button';
+    print.dataset.casePrint = 'true';
+    const copy = element(this.document, 'button', '', 'Copy Markdown');
+    copy.type = 'button';
+    copy.dataset.caseMarkdown = 'true';
+    const close = element(this.document, 'button', '', 'Close report');
+    close.type = 'button';
+    close.dataset.caseReportClose = 'true';
+    bar.append(print, copy, close);
+    const view = this.document.createElement('iframe');
+    view.setAttribute('title', 'Case report'); // i18n-ignore
+    view.style.cssText = 'width:100%;height:80vh;border:0;background:#fff';
+    frame.append(bar, view);
+    frame.addEventListener('click', (click) => this._handleCaseClick(click));
+    this.document.body?.append?.(frame);
+    view.srcdoc = html;
+  }
+
+  _downloadText(filename, text, type) {
+    try {
+      const blob = new Blob([text], { type });
+      const url = globalThis.URL.createObjectURL(blob);
+      const link = this.document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      this.document.body?.append?.(link);
+      link.click();
+      link.remove();
+      globalThis.URL.revokeObjectURL(url);
+    } catch {
+      this._caseNotice = 'The file could not be saved from this browser.';
+    }
+  }
+
+  _handleCaseClick(event) {
+    const saveNotes = event.target?.closest?.('[data-case-save-notes]');
+    if (saveNotes) {
+      setCaseNotes(
+        this._cases,
+        this.body?.querySelector?.('textarea[name="case-notes"]')?.value,
+      );
+      this._persistCases();
+      this._caseNotice = 'Notes saved.';
+      this.render(this._lastState);
+      return true;
+    }
+    const exported = event.target?.closest?.('[data-case-export]');
+    if (exported) {
+      const json = exportCaseJson(this._cases);
+      if (json) this._downloadText('case.json', json, 'application/json');
+      return true;
+    }
+    const report = event.target?.closest?.('[data-case-report]');
+    if (report) {
+      this._openCaseReport();
+      return true;
+    }
+    const close = event.target?.closest?.('[data-case-report-close]');
+    if (close) {
+      this.document.getElementById?.('gev-case-report')?.remove();
+      return true;
+    }
+    const print = event.target?.closest?.('[data-case-print]');
+    if (print) {
+      const frame = this.document.querySelector?.('#gev-case-report iframe');
+      frame?.contentWindow?.focus?.();
+      frame?.contentWindow?.print?.();
+      return true;
+    }
+    const copy = event.target?.closest?.('[data-case-markdown]');
+    if (copy) {
+      const text = caseMarkdown(activeCase(this._cases));
+      const write = globalThis.navigator?.clipboard?.writeText;
+      if (typeof write === 'function')
+        void write.call(globalThis.navigator.clipboard, text);
+      this._caseNotice = 'Markdown is ready to copy.';
+      this.render(this._lastState);
+      return true;
+    }
+    const add = event.target?.closest?.('[data-add-case]');
+    if (add) {
+      this._pinFrom(add.dataset.addCase);
+      return true;
+    }
+    const open = event.target?.closest?.('[data-case-open]');
+    if (open) {
+      this._cases.activeId = open.dataset.caseOpen;
+      this._caseFocus = 0;
+      this._persistCases();
+      this._cyberTab = 'cases';
+      this._showCaseOnGlobe();
+      this.render(this._lastState);
+      return true;
+    }
+    const fly = event.target?.closest?.('[data-case-fly]');
+    if (fly) {
+      this._caseFocus = Number(fly.dataset.caseFly) || 0;
+      this._showCaseOnGlobe();
+      return true;
+    }
+    const next = event.target?.closest?.('[data-case-next]');
+    if (next) {
+      const count = this._casePlaces().length;
+      if (count) this._caseFocus = (this._caseFocus + 1) % count;
+      this._showCaseOnGlobe();
+      this.render(this._lastState);
+      return true;
+    }
+    const match = event.target?.closest?.('[data-match-open]');
+    if (match) {
+      markMatchSeen(this._cases, match.dataset.matchOpen);
+      this._persistCases();
+      const title = match.dataset.matchTitle || '';
+      if (match.dataset.matchInvestigate)
+        this._openInvestigate('auto', match.dataset.matchInvestigate);
+      else this.render(this._lastState);
+      if (title && match.dataset.matchFly) this._showCaseOnGlobe();
+      return true;
+    }
+    return false;
+  }
+
+  _pinFrom(which) {
+    if (which === 'investigate' && this._investigateResult) {
+      const result = this._investigateResult;
+      this._pinDraft({
+        kind: result.kind,
+        title: result.query,
+        source: 'Investigate',
+        lines: (result.sections || [])
+          .map((row) => row.verdict || row.unavailable)
+          .filter(Boolean),
+        location: result.location,
+        caveat: result.location?.approximate ? 'Approximate location' : '',
+      });
+      return;
+    }
+    if (which === 'cve' && this._openCve) {
+      const item = this._cveItem(this._openCve);
+      this._pinDraft({
+        kind: 'cve',
+        title: this._openCve,
+        source: 'CISA KEV',
+        sourceUrl: `https://nvd.nist.gov/vuln/detail/${this._openCve}`,
+        lines: item
+          ? [`${item.vendor} ${item.product}`, item.shortDescription]
+          : [],
+        location: this._cvePlace,
+        caveat: this._cvePlace ? 'Approximate location' : '',
+      });
+      return;
+    }
+    const state = this._lastState || {};
+    const selection =
+      state.selectedShodan || state.selectedIoda || state.selectedRadar;
+    if (which === 'selection' && selection) {
+      const title =
+        selection.ip ||
+        selection.locationName ||
+        selection.countryName ||
+        selection.country_name ||
+        'Selected item';
+      this._pinDraft({
+        kind: state.selectedIoda ? 'outage' : selection.ip ? 'ip' : 'radar',
+        title,
+        source: state.selectedIoda
+          ? 'IODA'
+          : selection.ip
+            ? 'Shodan'
+            : 'Cloudflare Radar',
+        lines: [selection.organization, selection.detail]
+          .filter(Boolean)
+          .map(String),
+        location:
+          Number.isFinite(selection.latitude) &&
+          Number.isFinite(selection.longitude)
+            ? {
+                latitude: selection.latitude,
+                longitude: selection.longitude,
+                label: selection.locationName || selection.countryName || '',
+                approximate: true,
+                note: selection.geographicProvenance || '',
+              }
+            : null,
+        caveat: 'Approximate location',
+      });
+    }
+  }
+
+  _renderCases() {
+    const section = element(this.document, 'section', 'cyber-intel-provider');
+    const unseen = this._matches?.length || 0;
+    section.append(
+      element(
+        this.document,
+        'h3',
+        '',
+        unseen ? `Cases · ${unseen} new` : 'Cases',
+      ),
+    );
+    if (this._caseNotice)
+      section.append(
+        element(this.document, 'p', 'cyber-intel-provenance', this._caseNotice),
+      );
+    const create = element(this.document, 'form', 'cyber-intel-search-form');
+    create.dataset.caseCreate = 'true';
+    const name = element(this.document, 'input');
+    name.name = 'case-name';
+    name.type = 'text';
+    name.maxLength = 80;
+    name.placeholder = 'New case name'; // i18n-ignore
+    name.setAttribute('aria-label', 'New case name'); // i18n-ignore
+    const make = element(this.document, 'button', '', 'Create case');
+    make.type = 'submit';
+    create.append(name, make);
+    section.append(create);
+    for (const folder of this._cases.cases) {
+      const row = element(this.document, 'p', 'cyber-intel-detail-row');
+      const open = element(this.document, 'button', '', folder.name);
+      open.type = 'button';
+      open.dataset.caseOpen = folder.id;
+      if (folder.id === this._cases.activeId)
+        open.setAttribute('aria-pressed', 'true');
+      row.append(open);
+      row.append(
+        this.document.createTextNode(` ${folder.items.length} pinned`),
+      );
+      section.append(row);
+    }
+    const folder = activeCase(this._cases);
+    if (folder) {
+      const notes = element(this.document, 'textarea');
+      notes.name = 'case-notes';
+      notes.maxLength = 2000;
+      notes.value = folder.notes || '';
+      notes.placeholder = 'Notes'; // i18n-ignore
+      notes.setAttribute('aria-label', 'Case notes'); // i18n-ignore
+      section.append(notes);
+      const saveNotes = element(this.document, 'button', '', 'Save notes');
+      saveNotes.type = 'button';
+      saveNotes.dataset.caseSaveNotes = 'true';
+      section.append(saveNotes);
+      if (this._casePlaces().length) {
+        const next = element(
+          this.document,
+          'button',
+          '',
+          'Fly to next pinned place',
+        );
+        next.type = 'button';
+        next.dataset.caseNext = 'true';
+        section.append(next);
+      }
+      for (const [index, item] of folder.items.entries()) {
+        const card = element(this.document, 'article', 'cyber-kev-entry');
+        card.append(element(this.document, 'h4', '', item.title));
+        card.append(
+          element(
+            this.document,
+            'p',
+            '',
+            `${item.source || 'Source not recorded'} · ${item.addedAt}`,
+          ),
+        );
+        for (const line of item.snapshot || [])
+          card.append(element(this.document, 'p', '', line));
+        if (item.caveat)
+          card.append(
+            element(this.document, 'p', 'cyber-intel-provenance', item.caveat),
+          );
+        if (item.location?.note)
+          card.append(
+            element(
+              this.document,
+              'p',
+              'cyber-intel-provenance',
+              item.location.note,
+            ),
+          );
+        if (item.location) {
+          const fly = element(this.document, 'button', '', 'Fly to on map');
+          fly.type = 'button';
+          fly.dataset.caseFly = String(index);
+          card.append(fly);
+        }
+        section.append(card);
+      }
+      const fileRow = element(this.document, 'p', '');
+      const exp = element(this.document, 'button', '', 'Export JSON');
+      exp.type = 'button';
+      exp.dataset.caseExport = 'true';
+      const report = element(this.document, 'button', '', 'Open report');
+      report.type = 'button';
+      report.dataset.caseReport = 'true';
+      fileRow.append(exp, report);
+      section.append(fileRow);
+      const importer = element(this.document, 'form');
+      importer.dataset.caseImport = 'true';
+      const file = element(this.document, 'input');
+      file.type = 'file';
+      file.name = 'case-file';
+      file.accept = 'application/json';
+      const load = element(this.document, 'button', '', 'Import JSON');
+      load.type = 'submit';
+      importer.append(file, load);
+      section.append(importer);
+    }
+    section.append(element(this.document, 'h3', '', 'Watchlist'));
+    const watch = element(this.document, 'form', 'cyber-intel-search-form');
+    watch.dataset.watchAdd = 'true';
+    const watchInput = element(this.document, 'input');
+    watchInput.name = 'watch-query';
+    watchInput.type = 'text';
+    watchInput.maxLength = 120;
+    watchInput.placeholder = 'Canada + energy, Hydro One, CVE-2025-41688'; // i18n-ignore
+    watchInput.setAttribute('aria-label', 'Watchlist term'); // i18n-ignore
+    const watchKind = element(this.document, 'select');
+    watchKind.name = 'watch-kind';
+    for (const [id, label] of [
+      ['keyword', 'Keyword'],
+      ['organisation', 'Organisation'],
+      ['domain', 'Domain'],
+      ['ip', 'IP'],
+      ['asn', 'ASN'],
+      ['cve', 'CVE'],
+      ['country', 'Country'],
+      ['sector', 'Sector'],
+    ]) {
+      const option = element(this.document, 'option', '', label);
+      option.value = id;
+      watchKind.append(option);
+    }
+    const watchSubmit = element(
+      this.document,
+      'button',
+      '',
+      'Add to watchlist',
+    );
+    watchSubmit.type = 'submit';
+    watch.append(watchInput, watchKind, watchSubmit);
+    section.append(watch);
+    for (const rule of this._cases.watch)
+      section.append(
+        element(
+          this.document,
+          'p',
+          'cyber-intel-detail-row',
+          `${rule.label} · ${rule.kind}`,
+        ),
+      );
+    section.append(
+      element(
+        this.document,
+        'h3',
+        '',
+        unseen ? `New matches · ${unseen}` : 'New matches',
+      ),
+    );
+    if (!unseen)
+      section.append(
+        element(
+          this.document,
+          'p',
+          'cyber-intel-empty',
+          'No new matches. Alerts stay in this panel.',
+        ),
+      );
+    for (const match of this._matches || []) {
+      const card = element(this.document, 'article', 'cyber-kev-entry');
+      card.append(element(this.document, 'h4', '', match.title));
+      card.append(element(this.document, 'p', '', match.reason));
+      const open = element(this.document, 'button', '', 'Open match');
+      open.type = 'button';
+      open.dataset.matchOpen = match.id;
+      open.dataset.matchTitle = match.title;
+      if (match.record?.cve || match.record?.ip || match.record?.domain)
+        open.dataset.matchInvestigate =
+          match.record.cve || match.record.ip || match.record.domain;
+      card.append(open);
+      section.append(card);
+    }
+    return section;
+  }
+
   _investigateChip(kind, value) {
     const text = String(value || '').trim();
     if (!text) return null;
@@ -2352,6 +2910,10 @@ export class CyberIntelPanel {
           `${{ ip: 'IP', domain: 'Domain', hash: 'File hash', cve: 'CVE', organisation: 'Organisation' }[result.kind] || 'Item'} · ${result.query}`,
         ),
       );
+      const addCase = element(this.document, 'button', '', 'Add to case');
+      addCase.type = 'button';
+      addCase.dataset.addCase = 'investigate';
+      section.append(addCase);
       if (result.location?.latitude != null) {
         const fly = element(this.document, 'button', '', 'Fly to on map');
         fly.type = 'button';
@@ -2367,6 +2929,7 @@ export class CyberIntelPanel {
             ),
           );
       }
+      const grid = element(this.document, 'div', 'cyber-investigate-grid');
       for (const row of result.sections || []) {
         const block = element(this.document, 'article', 'cyber-kev-entry');
         block.append(element(this.document, 'h4', '', row.title || 'Source'));
@@ -2397,8 +2960,9 @@ export class CyberIntelPanel {
             block.append(chip);
           }
         }
-        section.append(block);
+        grid.append(block);
       }
+      section.append(grid);
     }
     return section;
   }
@@ -2418,7 +2982,11 @@ export class CyberIntelPanel {
   }
 
   _renderOverview(state) {
-    const section = element(this.document, 'section', 'cyber-intel-provider');
+    const section = element(
+      this.document,
+      'section',
+      'cyber-intel-provider cyber-overview-grid',
+    );
     section.append(element(this.document, 'h3', '', 'Overview'));
     const kev = state.kevSnapshot;
     const rows = [
@@ -2444,6 +3012,7 @@ export class CyberIntelPanel {
     rows.push(
       ['Attacks', 'Sources and ports are in the Attacks tab'],
       ['Lookups', 'Shodan and OTX are in the Lookups tab'],
+      ['Investigate', 'Open the Investigate tab to search'],
       ['Ransomware', 'Open those rows in the Cyber list'],
     );
     for (const [label, value] of rows) {
@@ -2498,6 +3067,10 @@ export class CyberIntelPanel {
     }
     this.legendContent?.replaceChildren();
     this.body.replaceChildren();
+    this._matches = unseenMatches(this._cases, [
+      ...feedsFromCyberState(state),
+      ...(this._extraFeeds || []),
+    ]);
     this.panel.dataset.cyberTab = this._cyberTab || 'overview';
     if (!isEnabled) {
       if (this.devicePopup) this.devicePopup.hidden = true;
@@ -2543,7 +3116,11 @@ export class CyberIntelPanel {
                 ? 'Radar flow details'
                 : 'Shodan device details',
       );
+      const addSelection = element(this.document, 'button', '', 'Add to case');
+      addSelection.type = 'button';
+      addSelection.dataset.addCase = 'selection';
       this.devicePopup.replaceChildren(
+        addSelection,
         this._renderSelection(
           isIodaSelection
             ? { ...state.selectedIoda, type: 'ioda-country' }
@@ -2579,6 +3156,19 @@ export class CyberIntelPanel {
       this.devicePopup.style.top = `${top}px`;
     } else if (this.devicePopup) this.devicePopup.hidden = true;
 
+    const toggle = element(
+      this.document,
+      'button',
+      'cyber-drawer-toggle',
+      this._drawerOpen ? 'Collapse' : 'Expand',
+    );
+    toggle.type = 'button';
+    toggle.dataset.cyberDrawer = 'true';
+    toggle.setAttribute('aria-expanded', String(this._drawerOpen));
+    toggle.setAttribute(
+      'aria-label',
+      this._drawerOpen ? 'Collapse cyber panel' : 'Expand cyber panel', // i18n-ignore
+    );
     const tabs = element(this.document, 'div', 'cyber-tab-bar');
     for (const [id, label] of [
       ['overview', 'Overview'],
@@ -2587,6 +3177,10 @@ export class CyberIntelPanel {
       ['attacks', 'Attacks'],
       ['lookups', 'Lookups'],
       ['investigate', 'Investigate'],
+      [
+        'cases',
+        this._matches?.length ? `Cases ${this._matches.length}` : 'Cases',
+      ],
       ['layers', 'Ransomware'],
       ['key', 'Key'],
     ]) {
@@ -2599,11 +3193,13 @@ export class CyberIntelPanel {
       );
       tabs.append(button);
     }
-    this.body.append(tabs);
+    if (this.chrome) this.chrome.replaceChildren(toggle, tabs);
+    else this.body.append(toggle, tabs);
+    this.panel.classList.toggle('cyber-drawer-collapsed', !this._drawerOpen);
     this.body.append(this._inTab('overview', this._renderOverview(state)));
-    this.body.append(this._inTab('lookups', this._renderInvestigateSearch()));
     this.body.append(this._inTab('lookups', this._renderShodanSearch(state)));
     this.body.append(this._inTab('investigate', this._renderInvestigateCard()));
+    this.body.append(this._inTab('cases', this._renderCases()));
     this.body.append(
       this._inTab('vulnerabilities', this._renderKevCatalog(state)),
     );
@@ -2660,6 +3256,8 @@ export class CyberIntelPanel {
     if (this._onBodyClick)
       this.body?.removeEventListener('click', this._onBodyClick);
     if (this._onBodyClick)
+      this.chrome?.removeEventListener('click', this._onBodyClick);
+    if (this._onBodyClick)
       this.threatSummaryPanel?.removeEventListener('click', this._onBodyClick);
     if (this._onBodySubmit)
       this.body?.removeEventListener('submit', this._onBodySubmit);
@@ -2686,6 +3284,8 @@ export class CyberIntelPanel {
       'gev-investigate',
       this._onInvestigateEvent,
     );
+    this.document.removeEventListener?.('gev-cyber-feed', this._onCaseFeed);
+    this.document.removeEventListener?.('gev-add-case', this._onAddCase);
     this.layer?.setThreatIntelListener?.(null);
     this.layer = null;
     this.body?.replaceChildren();
