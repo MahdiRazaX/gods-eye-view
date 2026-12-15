@@ -1,5 +1,5 @@
 /**
- * Big pictures and models the hosted preview leaves out of its upload.
+ * Big pictures the hosted preview leaves out of its upload.
  * A normal checkout still has the files, so nothing here changes local use.
  * The preview build, which does not contain them, loads the same files from
  * the public repository. Attribution stays with the sources named in the app.
@@ -14,8 +14,6 @@ const EXACT = new Set([
   'sprites/transit-views.webp',
   'sprites/vessel-views.webp',
   'sprites/satellite-views.webp',
-  'models/iss.glb',
-  'models/tiangong.glb',
 ]);
 
 /** True when this build was made without the omitted files on disk. */

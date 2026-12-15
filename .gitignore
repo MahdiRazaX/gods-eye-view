@@ -29,3 +29,14 @@ changelog.d/.assembling/
 
 # Fork-only package boundary additions (npm run check:boundaries -- --local).
 scripts/package-boundaries.local.json
+
+# Hosted preview upload. These pictures stay on disk if this checkout already
+# has them (local use is unchanged). A fresh clone loads them from the public
+# repository instead. See src/preview/remoteAssets.js.
+public/sprites/*.webp
+public/events/bhote-koshi-2026/*.webp
+public/events/bhote-koshi-2026/*.png
+public/events/bhote-koshi-2026/*.jpg
+docs/media/**/*.webp
+docs/media/**/*.png
+docs/media/**/*.jpg
