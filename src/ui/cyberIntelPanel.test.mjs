@@ -294,8 +294,8 @@ test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () =>
     false,
   );
   assert.ok(
-    f.body.textContent.indexOf('Shodan Exposed Device Search') <
-      f.body.textContent.indexOf('CISA Known Exploited Vulnerabilities'),
+    f.body.textContent.indexOf('CISA Known Exploited Vulnerabilities') <
+      f.body.textContent.indexOf('Shodan Exposed Device Search'),
   );
   assert.match(f.body.textContent, /query credit/);
   assert.match(f.body.textContent, /Shodan Search/);
