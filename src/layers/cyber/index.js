@@ -107,6 +107,7 @@ export function createCyberLayer({
   let iodaMarkers = null;
   let investigateMarker = null;
   let caseMarkers = null;
+  let newsMarkers = null;
   let drawn = { countries: 0, flows: 0, shodan: 0, ioda: 0 };
   let enabled = false;
   let radarEnabled = true;
@@ -118,6 +119,8 @@ export function createCyberLayer({
   let dshield = null;
   let kev = null;
   let iodaSnapshot = null;
+  let bulletins = null;
+  let bulletinsError = null;
   let radarError = null;
   let dshieldError = null;
   let kevError = null;
@@ -167,6 +170,35 @@ export function createCyberLayer({
     ...(radarEnabled ? radar?.observations || [] : []),
     ...(dshieldEnabled ? dshield?.observations || [] : []),
   ];
+
+  function renderNews() {
+    const stories = bulletins?.stories || [];
+    const counts = new Map();
+    const icons = [];
+    for (const story of stories) {
+      const place = story?.place;
+      if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon))
+        continue;
+      const key = `${place.lat.toFixed(2)},${place.lon.toFixed(2)}`;
+      const n = counts.get(key) || 0;
+      counts.set(key, n + 1);
+      const spin = n * 1.2;
+      const ring = n === 0 ? 0 : 0.12;
+      icons.push({
+        id: `cyber:news:${story.id}`,
+        pos: groundPosition(
+          place.lon + Math.sin(spin) * ring,
+          place.lat + Math.cos(spin) * ring,
+        ),
+        image: createCyberMarkerImage('news', '#c9a227'),
+        size: [26, 26],
+        height: 'clampGround',
+        pickable: false,
+      });
+    }
+    newsMarkers?.set(icons);
+    if (newsMarkers) newsMarkers.show = enabled && icons.length > 0;
+  }
 
   function renderRadar() {
     const observations = radarEnabled ? radar?.observations || [] : [];
@@ -1002,6 +1034,11 @@ export function createCyberLayer({
           show: false,
           drawOrder: order + 1,
         });
+        newsMarkers = draw.icons({
+          id: 'cyber:news',
+          show: false,
+          drawOrder: order,
+        });
       } catch {
         markers = null;
         flows = null;
@@ -1010,6 +1047,7 @@ export function createCyberLayer({
         iodaMarkers = null;
         investigateMarker = null;
         caseMarkers = null;
+        newsMarkers = null;
       }
       installClick();
     },
@@ -1050,6 +1088,10 @@ export function createCyberLayer({
       shodanMarkers?.set([]);
       shodanLinks?.set([]);
       iodaMarkers?.set([]);
+      newsMarkers?.set([]);
+      if (newsMarkers) newsMarkers.show = false;
+      bulletins = null;
+      bulletinsError = null;
       drawn = { countries: 0, flows: 0, shodan: 0, ioda: 0 };
       showSets(false);
       selectedRadar = null;
@@ -1087,6 +1129,13 @@ export function createCyberLayer({
             (error) => ({ provider: IODA_SOURCE, error }),
           ),
         );
+      if (typeof source.getBulletins === 'function')
+        tasks.push(
+          source.getBulletins({ signal: controller.signal }).then(
+            (value) => ({ provider: 'bulletins', value }),
+            (error) => ({ provider: 'bulletins', error }),
+          ),
+        );
       tasks.push(
         source.getKevSnapshot({ signal: controller.signal }).then(
           (value) => ({ provider: KEV_SOURCE, value }),
@@ -1105,6 +1154,8 @@ export function createCyberLayer({
               dshieldError = outcome.error.message;
             else if (outcome.provider === IODA_SOURCE)
               iodaError = outcome.error.message;
+            else if (outcome.provider === 'bulletins')
+              bulletinsError = outcome.error.message;
             else kevError = outcome.error.message;
             continue;
           }
@@ -1117,6 +1168,9 @@ export function createCyberLayer({
           } else if (outcome.provider === IODA_SOURCE) {
             iodaSnapshot = outcome.value;
             iodaError = null;
+          } else if (outcome.provider === 'bulletins') {
+            bulletins = outcome.value;
+            bulletinsError = null;
           } else {
             kev = outcome.value;
             kevError = null;
@@ -1146,6 +1200,7 @@ export function createCyberLayer({
           }
         }
         renderRadar();
+        renderNews();
         if (selectedRadar) {
           const popupPosition = selectedRadar.popupPosition;
           const refreshed = findRadarSelection(
@@ -1346,6 +1401,9 @@ export function createCyberLayer({
             : Promise.reject(new Error('Investigation is not available.')),
         onFlyToInvestigate: (place) => showInvestigatePlace(place),
         onShowCase: (places, index) => showCasePlaces(places, index),
+        stories: bulletins?.stories || [],
+        threatFeeds: bulletins?.feeds || null,
+        bulletinsError,
         radarWatch: (radar?.observations || []).slice(0, 30).map((row) => ({
           id: row.id,
           title: row.locationName,

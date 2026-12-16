@@ -86,6 +86,23 @@ export function formatWhen(value, now = Date.now()) {
   return clock ? `${relative} · ${clock}` : relative;
 }
 
+function torontoTime(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Toronto',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    }).format(date);
+  } catch {
+    return '';
+  }
+}
+
 const element = (documentRef, tag, className, text) => {
   const node = documentRef.createElement(tag);
   if (className) node.className = className;
@@ -123,7 +140,7 @@ export function ensureCyberIntelDom(documentRef = globalThis.document) {
   const style = documentRef.createElement('style');
   style.id = 'cyber-intel-style';
   style.textContent =
-    '#cyber-intel-panel{position:fixed;z-index:24;box-sizing:border-box;top:var(--left-stack-safe-top, 72px);bottom:calc(150px + var(--world-timeline-lift, 0px));left:var(--left-stack-x, 100px);right:auto;width:300px;height:auto;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:6px 8px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.72));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));box-shadow:var(--glass-elevation, 0 10px 30px rgba(0,0,0,.42));color:var(--text-primary, #e8eaed);font:12px/1.35 var(--font-sans, Inter, system-ui, sans-serif)}body:has(#data-panel.active:not(.collapsed)) #cyber-intel-panel:not(.cyber-panel-hidden){left:calc(var(--left-stack-x, 100px) + 296px);width:min(300px, calc(50vw - var(--left-stack-x, 100px) - 312px))}#cyber-intel-panel[hidden],#cyber-intel-panel.cyber-panel-dormant{display:none !important}#cyber-intel-panel.cyber-panel-hidden{width:40px;padding:8px 4px}#cyber-intel-panel.cyber-panel-hidden #cyber-intel-body{display:none}#cyber-intel-chrome{display:flex;align-items:center;gap:8px;min-width:0}#cyber-intel-panel.cyber-panel-hidden #cyber-intel-chrome{justify-content:center}#cyber-intel-body{overflow:auto;min-height:0;flex:1;padding-top:8px}#cyber-threat-summary-panel,#cyber-intel-legend-panel{position:static;width:auto;max-height:none;margin:0;padding:0;background:transparent;color:inherit}#cyber-intel-panel h3{margin:8px 0;font-size:13px}#cyber-intel-panel button{margin:0 0 4px;padding:8px 10px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:10px;background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:12px/1.2 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer;text-align:left}#cyber-intel-panel button:hover{background:var(--glass-well-hover, rgba(255,255,255,.09));border-color:var(--glass-border-hover, rgba(255,255,255,.18))}#cyber-intel-panel .cyber-acc-head{display:flex;width:100%;justify-content:space-between}#cyber-intel-panel .cyber-acc-head[aria-expanded="true"]{border-color:var(--accent, #00d4ff);color:var(--accent, #00d4ff);background:var(--accent-dim, rgba(0,212,255,.15))}#cyber-intel-panel .cyber-panel-toggle{width:100%;text-align:center;margin-bottom:6px}#cyber-intel-panel.cyber-panel-hidden .cyber-panel-toggle{width:28px;min-height:72px;padding:8px 2px}#cyber-intel-panel input,#cyber-intel-panel textarea,#cyber-intel-panel select{margin:0 0 6px;padding:7px 10px;width:100%;box-sizing:border-box;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--btn-radius, 10px);background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:13px/1.3 var(--font-sans, Inter, system-ui, sans-serif)}#cyber-intel-panel input::placeholder,#cyber-intel-panel textarea::placeholder{color:var(--text-dim, rgba(232,234,237,.3))}#cyber-intel-panel input:focus,#cyber-intel-panel textarea:focus,#cyber-intel-panel select:focus{outline:none;border-color:var(--glass-border-focus, rgba(170,232,255,.55));box-shadow:var(--glass-focus-ring, 0 0 0 3px rgba(150,225,255,.14))}#cyber-intel-panel .cyber-intel-search-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cyber-intel-panel .cyber-intel-search-form input{flex:1 1 120px;width:auto;min-width:0;margin:0}#cyber-intel-panel .cyber-intel-search-form button{width:auto;margin:0}#cyber-intel-panel a{color:#9ecbff}.cyber-about{margin:6px 0}.cyber-about summary{cursor:pointer;color:#9ecbff}.cyber-intel-detail-row{margin:2px 0}#cyber-intel-legend-panel.cyber-legend-collapsed #cyber-intel-map-legend-content{display:none}#cyber-intel-panel [data-cyber-section]{display:none}#cyber-intel-panel[data-cyber-tab="overview"] [data-cyber-section="overview"],#cyber-intel-panel[data-cyber-tab="vulnerabilities"] [data-cyber-section="vulnerabilities"],#cyber-intel-panel[data-cyber-tab="outages"] [data-cyber-section="outages"],#cyber-intel-panel[data-cyber-tab="attacks"] [data-cyber-section="attacks"],#cyber-intel-panel[data-cyber-tab="lookups"] [data-cyber-section="lookups"],#cyber-intel-panel[data-cyber-tab="investigate"] [data-cyber-section="investigate"],#cyber-intel-panel[data-cyber-tab="layers"] [data-cyber-section="layers"],#cyber-intel-panel[data-cyber-tab="key"] [data-cyber-section="key"],#cyber-intel-panel[data-cyber-tab="cases"] [data-cyber-section="cases"]{display:block}#cyber-intel-panel:not([data-cyber-tab="attacks"]) #cyber-threat-summary-panel,#cyber-intel-panel:not([data-cyber-tab="key"]) #cyber-intel-legend-panel{display:none}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:40vh;overflow:auto;padding:12px 14px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.78));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));color:var(--text-primary, #e8eaed);font:13px/1.4 var(--font-sans, Inter, system-ui, sans-serif)}@media (max-width:760px){  #cyber-intel-panel,body:has(#data-panel.active:not(.collapsed)) #cyber-intel-panel:not(.cyber-panel-hidden){left:8px;width:min(340px, calc(100vw - 16px));top:52px;bottom:calc(148px + var(--world-timeline-lift, 0px))}  #cyber-intel-panel.cyber-panel-hidden{width:40px}}';
+    '#cyber-intel-panel{position:fixed;z-index:24;box-sizing:border-box;top:var(--left-stack-safe-top, 72px);bottom:calc(150px + var(--world-timeline-lift, 0px));left:var(--left-stack-x, 100px);right:auto;width:300px;height:auto;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:6px 8px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.72));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));box-shadow:var(--glass-elevation, 0 10px 30px rgba(0,0,0,.42));color:var(--text-primary, #e8eaed);font:12px/1.35 var(--font-sans, Inter, system-ui, sans-serif)}body:has(#data-panel.active:not(.collapsed)) #cyber-intel-panel:not(.cyber-panel-hidden){left:calc(var(--left-stack-x, 100px) + 296px);width:min(300px, calc(50vw - var(--left-stack-x, 100px) - 312px))}#cyber-intel-panel[hidden],#cyber-intel-panel.cyber-panel-dormant{display:none !important}#cyber-intel-panel.cyber-panel-hidden{width:40px;padding:8px 4px}#cyber-intel-panel.cyber-panel-hidden #cyber-intel-body{display:none}#cyber-intel-chrome{display:flex;align-items:center;gap:8px;min-width:0}#cyber-intel-panel.cyber-panel-hidden #cyber-intel-chrome{justify-content:center}#cyber-intel-body{overflow:auto;min-height:0;flex:1;padding-top:8px}#cyber-threat-summary-panel,#cyber-intel-legend-panel{position:static;width:auto;max-height:none;margin:0;padding:0;background:transparent;color:inherit}#cyber-intel-panel h3{margin:8px 0;font-size:13px}#cyber-intel-panel button{margin:0 0 4px;padding:8px 10px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:10px;background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:12px/1.2 var(--font-sans, Inter, system-ui, sans-serif);cursor:pointer;text-align:left}#cyber-intel-panel button:hover{background:var(--glass-well-hover, rgba(255,255,255,.09));border-color:var(--glass-border-hover, rgba(255,255,255,.18))}#cyber-intel-panel .cyber-acc-head{display:flex;width:100%;justify-content:space-between}#cyber-intel-panel .cyber-acc-head[aria-expanded="true"]{border-color:var(--accent, #00d4ff);color:var(--accent, #00d4ff);background:var(--accent-dim, rgba(0,212,255,.15))}#cyber-intel-panel .cyber-panel-toggle{width:100%;text-align:center;margin-bottom:6px}#cyber-intel-panel.cyber-panel-hidden .cyber-panel-toggle{width:28px;min-height:72px;padding:8px 2px}#cyber-intel-panel input,#cyber-intel-panel textarea,#cyber-intel-panel select{margin:0 0 6px;padding:7px 10px;width:100%;box-sizing:border-box;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--btn-radius, 10px);background:var(--glass-well, rgba(255,255,255,.05));color:var(--text-primary, #e8eaed);font:13px/1.3 var(--font-sans, Inter, system-ui, sans-serif)}#cyber-intel-panel input::placeholder,#cyber-intel-panel textarea::placeholder{color:var(--text-dim, rgba(232,234,237,.3))}#cyber-intel-panel input:focus,#cyber-intel-panel textarea:focus,#cyber-intel-panel select:focus{outline:none;border-color:var(--glass-border-focus, rgba(170,232,255,.55));box-shadow:var(--glass-focus-ring, 0 0 0 3px rgba(150,225,255,.14))}#cyber-intel-panel .cyber-intel-search-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cyber-intel-panel .cyber-intel-search-form input{flex:1 1 120px;width:auto;min-width:0;margin:0}#cyber-intel-panel .cyber-intel-search-form button{width:auto;margin:0}#cyber-intel-panel a{color:#9ecbff}.cyber-about{margin:6px 0}.cyber-about summary{cursor:pointer;color:#9ecbff}.cyber-intel-detail-row{margin:2px 0}#cyber-intel-legend-panel.cyber-legend-collapsed #cyber-intel-map-legend-content{display:none}#cyber-intel-panel [data-cyber-section]{display:none}#cyber-intel-panel[data-cyber-tab="overview"] [data-cyber-section="overview"],#cyber-intel-panel[data-cyber-tab="vulnerabilities"] [data-cyber-section="vulnerabilities"],#cyber-intel-panel[data-cyber-tab="outages"] [data-cyber-section="outages"],#cyber-intel-panel[data-cyber-tab="attacks"] [data-cyber-section="attacks"],#cyber-intel-panel[data-cyber-tab="lookups"] [data-cyber-section="lookups"],#cyber-intel-panel[data-cyber-tab="investigate"] [data-cyber-section="investigate"],#cyber-intel-panel[data-cyber-tab="layers"] [data-cyber-section="layers"],#cyber-intel-panel[data-cyber-tab="key"] [data-cyber-section="key"],#cyber-intel-panel[data-cyber-tab="news"] [data-cyber-section="news"],#cyber-intel-panel[data-cyber-tab="feeds"] [data-cyber-section="feeds"],#cyber-intel-panel[data-cyber-tab="cases"] [data-cyber-section="cases"]{display:block}#cyber-intel-panel:not([data-cyber-tab="attacks"]) #cyber-threat-summary-panel,#cyber-intel-panel:not([data-cyber-tab="key"]) #cyber-intel-legend-panel{display:none}.cyber-kev-severity{display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;font-weight:700;background:rgba(255,255,255,.08)}.cyber-device-popup{position:fixed;z-index:25;width:min(340px,calc(100vw - 24px));max-height:40vh;overflow:auto;padding:12px 14px;border:1px solid var(--glass-border, rgba(255,255,255,.1));border-radius:var(--panel-radius, 16px);background:var(--glass-bg, rgba(14,16,22,.78));backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));-webkit-backdrop-filter:var(--glass-backdrop, blur(22px) saturate(1.6));color:var(--text-primary, #e8eaed);font:13px/1.4 var(--font-sans, Inter, system-ui, sans-serif)}@media (max-width:760px){  #cyber-intel-panel,body:has(#data-panel.active:not(.collapsed)) #cyber-intel-panel:not(.cyber-panel-hidden){left:8px;width:min(340px, calc(100vw - 16px));top:52px;bottom:calc(148px + var(--world-timeline-lift, 0px))}  #cyber-intel-panel.cyber-panel-hidden{width:40px}}';
   documentRef.head?.append?.(style);
   const section = (id) => {
     const node = documentRef.createElement('section');
@@ -2453,6 +2470,35 @@ export class CyberIntelPanel {
       this._pinFrom(add.dataset.addCase);
       return true;
     }
+    const storyAdd = event.target?.closest?.('[data-story-case]');
+    if (storyAdd) {
+      const story = (this._lastState?.stories || []).find(
+        (item) => item.id === storyAdd.dataset.storyCase,
+      );
+      if (story)
+        this._pinDraft({
+          kind: 'news',
+          title: story.title,
+          source: story.source,
+          sourceUrl: story.url,
+          lines: [
+            story.place
+              ? `${story.place.level}: ${story.place.label}`
+              : 'No place named',
+          ],
+          location: story.place
+            ? {
+                latitude: story.place.lat,
+                longitude: story.place.lon,
+                approximate: story.place.level !== 'hq',
+              }
+            : null,
+          caveat: story.place
+            ? `Pinned at ${story.place.level} level, not the exact incident spot.`
+            : 'This story names no place, so it is not on the map.',
+        });
+      return true;
+    }
     const open = event.target?.closest?.('[data-case-open]');
     if (open) {
       this._cases.activeId = open.dataset.caseOpen;
@@ -3002,6 +3048,99 @@ export class CyberIntelPanel {
     return wrap;
   }
 
+  _renderNews(state) {
+    const section = element(this.document, 'section', 'cyber-intel-provider');
+    const stories = state?.stories || [];
+    section.append(
+      element(
+        this.document,
+        'p',
+        'cyber-intel-provenance',
+        'A pin is only the headquarters, city, or country the story names. A story that names no place stays in this list.',
+      ),
+    );
+    if (!stories.length) {
+      section.append(
+        element(
+          this.document,
+          'p',
+          '',
+          state?.bulletinsError || 'No stories yet.',
+        ),
+      );
+      return section;
+    }
+    for (const story of stories.slice(0, 12)) {
+      const card = element(this.document, 'article', 'cyber-intel-detail-row');
+      const title = element(this.document, 'p', '', story.title);
+      card.append(title);
+      const source = element(this.document, 'a', '', story.source);
+      source.href = story.url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      card.append(source);
+      const when = torontoTime(story.publishedAt);
+      if (when) card.append(element(this.document, 'p', '', when));
+      if (story.place)
+        card.append(
+          element(
+            this.document,
+            'p',
+            '',
+            `${story.place.level}: ${story.place.label}`,
+          ),
+        );
+      else
+        card.append(
+          element(this.document, 'p', '', 'No place named. Not on the map.'),
+        );
+      const investigate = this._investigateChip('auto', story.title);
+      if (investigate) card.append(investigate);
+      const add = element(this.document, 'button', '', 'Add to case');
+      add.type = 'button';
+      add.dataset.storyCase = story.id;
+      card.append(add);
+      section.append(card);
+    }
+    return section;
+  }
+
+  _renderFeeds(state) {
+    const section = element(this.document, 'section', 'cyber-intel-provider');
+    const feeds = state?.threatFeeds;
+    if (!feeds) {
+      section.append(element(this.document, 'p', '', 'No threat feeds yet.'));
+      return section;
+    }
+    const labels = {
+      feodo: 'Feodo Tracker',
+      threatfox: 'ThreatFox',
+      urlhaus: 'URLhaus',
+      phishing: 'Phishing hosts',
+      hijacks: 'Route hijacks',
+      gps: 'GPS jamming',
+      cccs: 'CCCS alerts',
+    };
+    for (const [id, feed] of Object.entries(feeds)) {
+      const block = element(this.document, 'div', 'cyber-intel-detail-row');
+      block.append(element(this.document, 'h3', '', labels[id] || id));
+      if (feed.note) block.append(element(this.document, 'p', '', feed.note));
+      for (const host of (feed.hosts || []).slice(0, 6)) {
+        const line = [host.malware, host.ip || host.host].filter(Boolean).join(' · ');
+        if (line) block.append(element(this.document, 'p', '', line));
+      }
+      for (const alert of (feed.alerts || []).slice(0, 4)) {
+        const link = element(this.document, 'a', '', alert.title);
+        link.href = alert.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        block.append(link);
+      }
+      section.append(block);
+    }
+    return section;
+  }
+
   _appendSection(id, label, nodes) {
     const head = element(this.document, 'button', 'cyber-acc-head', label);
     head.type = 'button';
@@ -3241,6 +3380,8 @@ export class CyberIntelPanel {
       else overviewNodes.push(rendered);
     }
     this._appendSection('overview', 'Overview', overviewNodes);
+    this._appendSection('news', 'News', [this._renderNews(state)]);
+    this._appendSection('feeds', 'Threat feeds', [this._renderFeeds(state)]);
     this._appendSection('vulnerabilities', 'Vulnerabilities', [
       this._renderKevCatalog(state),
     ]);

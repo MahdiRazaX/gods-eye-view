@@ -221,6 +221,14 @@ export const DATA_CREDITS = [
     html: 'Network location: <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a> (NonCommercial). An approximate network location, not a device or a person.',
   },
   {
+    key: 'cyber-news',
+    html:
+      'Cyber news: headlines and links from BleepingComputer, The Record, SecurityWeek, DataBreaches.net, Krebs on Security, the Canadian Centre for Cyber Security, and the GDELT Project. A map pin is only a named headquarters, city, or country, not the incident site. ' +
+      'Threat hosts: <a href="https://feodotracker.abuse.ch/" target="_blank" rel="noopener">abuse.ch Feodo Tracker</a> (CC0), ' +
+      '<a href="https://threatfox.abuse.ch/" target="_blank" rel="noopener">ThreatFox</a> and <a href="https://urlhaus.abuse.ch/" target="_blank" rel="noopener">URLhaus</a> (not-for-profit), ' +
+      'PhishTank when a server key is set, and Cloudflare Radar route hijacks (NonCommercial) when a token is set.',
+  },
+  {
     key: 'ransomware-live',
     html:
       'Ransomware victim claims: <a href="https://www.ransomware.live/" target="_blank" rel="noopener">Data: ransomware.live</a>' +
