@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import cesium from 'vite-plugin-cesium';
 import vue from '@vitejs/plugin-vue';
@@ -262,6 +263,17 @@ export function createBrowserViteConfig({
     define: {
       // vue-i18n holds the locale and catalogs; Core formats the messages
       // (src/ui/i18n.js), so the build drops vue-i18n's message compiler.
+      // Set only when the big pictures and models are not in this checkout,
+      // which is the hosted preview pack. A normal checkout leaves this empty.
+      'import.meta.env.VITE_PREVIEW_REMOTE_ASSETS': JSON.stringify(
+        existsSync(
+          fileURLToPath(
+            new URL('../public/sprites/aircraft-views.webp', import.meta.url),
+          ),
+        )
+          ? ''
+          : '1',
+      ),
       __VUE_I18N_FULL_INSTALL__: 'false',
       __VUE_I18N_LEGACY_API__: 'false',
       __INTLIFY_PROD_DEVTOOLS__: 'false',

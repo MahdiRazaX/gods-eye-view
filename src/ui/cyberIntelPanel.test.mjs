@@ -122,6 +122,31 @@ function findNode(root, predicate) {
   return null;
 }
 
+test('an old open drawer cannot leave an empty cyber panel up', () => {
+  const store = new Map([
+    ['gev:cyber-drawer:v1', 'open'],
+    ['gev:cyber-panel:v1', 'open'],
+    ['gev:cyber-section:v1', 'overview'],
+  ]);
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+  };
+  try {
+    const f = fixture();
+    new CyberIntelPanel({ documentRef: f.documentRef });
+    assert.equal(store.has('gev:cyber-drawer:v1'), false);
+    assert.equal(f.panel.hidden, true);
+    assert.equal(f.panel.classList.contains('cyber-panel-dormant'), true);
+    assert.equal(f.panel.classList.contains('cyber-drawer'), false);
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+});
+
 test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () => {
   const f = fixture();
   const layer = {
@@ -136,6 +161,7 @@ test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () =>
   const panel = new CyberIntelPanel({ documentRef: f.documentRef });
   panel.mount(layer);
   assert.equal(f.panel.hidden, true);
+  assert.equal(f.panel.classList.contains('cyber-panel-dormant'), true);
   layer.state = {
     enabled: true,
     selectedRadar: null,
@@ -213,6 +239,7 @@ test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () =>
   };
   layer.listener(layer.state);
   assert.equal(f.panel.hidden, false);
+  assert.equal(f.panel.classList.contains('cyber-panel-dormant'), false);
   assert.equal(f.legendPanel.hidden, false);
   assert.equal(f.threatSummaryPanel.hidden, false);
   assert.equal(f.panel.classList.contains('collapsed'), false);
@@ -294,8 +321,8 @@ test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () =>
     false,
   );
   assert.ok(
-    f.body.textContent.indexOf('Shodan Exposed Device Search') <
-      f.body.textContent.indexOf('CISA Known Exploited Vulnerabilities'),
+    f.body.textContent.indexOf('CISA Known Exploited Vulnerabilities') <
+      f.body.textContent.indexOf('Shodan Exposed Device Search'),
   );
   assert.match(f.body.textContent, /query credit/);
   assert.match(f.body.textContent, /Shodan Search/);
@@ -312,6 +339,7 @@ test('Cyber Threat Intel remains hidden unless Cyber Activity is enabled', () =>
   };
   layer.listener(layer.state);
   assert.equal(f.panel.hidden, true);
+  assert.equal(f.panel.classList.contains('cyber-panel-dormant'), true);
   assert.equal(f.panel.inert, true);
   assert.equal(f.legendPanel.hidden, true);
   assert.equal(f.legendPanel.inert, true);

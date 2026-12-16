@@ -27,6 +27,7 @@ import { readShellElements } from './shellElements.js';
 import { CockpitCoordinator } from './cockpitCoordinator.js';
 import { ContextControls } from './context.js';
 import { clearSpotlight } from '../data/spotlight.js';
+import { startGlobeClearance } from './globeClearance.js';
 import { useBhoteKoshiPanelStore } from './stores/bhoteKoshiPanel.js';
 import { useContextStore } from './stores/context.js';
 import { CctvControls } from './cctv.js';
@@ -856,6 +857,7 @@ export class StyleManager extends ShellFacade {
       this._scheduleLeftPanelLayout({ reconsiderAutoCollapse: true });
     };
     window.addEventListener('resize', this._windowResizeHandler);
+    this._stopGlobeClearance = startGlobeClearance(document);
     // The loading-chip ticker is stopped while the tab is hidden (it can do no
     // useful work off-screen and must not hold a 60ms timer there). Resample on
     // return so the time-driven reducer catches up on real elapsed time — and
@@ -2160,6 +2162,8 @@ export class StyleManager extends ShellFacade {
       window.removeEventListener('resize', this._windowResizeHandler);
       this._windowResizeHandler = null;
     }
+    this._stopGlobeClearance?.();
+    this._stopGlobeClearance = null;
     destroyTrackedReadout();
     destroyDetection();
     this._overlayActionsUnsubscribe?.();

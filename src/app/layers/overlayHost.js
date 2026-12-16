@@ -1,3 +1,4 @@
+import { remoteAssetUrl } from '../../preview/remoteAssets.js';
 import {
   clearOverlaySource,
   getOverlayPaintRect,
@@ -18,8 +19,10 @@ export const overlayHost = Object.freeze({
 });
 
 /** The application's asset URL for a bundled path (the layers' default resolveAsset). */
-export const appAssetUrl = (url) =>
-  `${import.meta.env?.BASE_URL || '/'}${url.replace(/^\//, '')}`;
+export const appAssetUrl = (url) => {
+  const path = String(url).replace(/^\//, '');
+  return remoteAssetUrl(path) ?? `${import.meta.env?.BASE_URL || '/'}${path}`;
+};
 
 /** Open an outbound link in a new, unlinked tab. */
 export const openExternal = (url) =>

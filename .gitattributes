@@ -12,6 +12,16 @@
 # Shell launchers must stay LF to run at all.
 *.sh text eol=lf
 
+# The hosted preview pack leaves these pictures out. The 3D models stay,
+# because tests read the station models. See src/preview/remoteAssets.js.
+docs/media/**/*.webp export-ignore
+docs/media/**/*.png export-ignore
+docs/media/**/*.jpg export-ignore
+public/sprites/*.webp export-ignore
+public/events/bhote-koshi-2026/*.webp export-ignore
+public/events/bhote-koshi-2026/*.png export-ignore
+public/events/bhote-koshi-2026/*.jpg export-ignore
+
 # Assets Git must never rewrite.
 *.gif binary
 *.png binary
