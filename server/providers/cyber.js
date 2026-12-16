@@ -7,6 +7,7 @@ import { createOtxProvider } from './cyber/otx.js';
 import { createIodaProvider } from './cyber/ioda.js';
 import { createKevScoreProvider } from './cyber/scores.js';
 import { createInvestigateProvider } from './cyber/investigate.js';
+import { createBulletinsProvider } from './cyber/bulletins.js';
 
 const RADAR_BASE = 'https://api.cloudflare.com/client/v4/radar';
 const DSHIELD_URLS = Object.freeze({
@@ -429,6 +430,7 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
   const enrichment = createCyberEnrichmentProviders({ fetchImpl, now });
   const otx = createOtxProvider({ fetchImpl, now });
   const scores = createKevScoreProvider({ fetchImpl, now });
+  const bulletins = createBulletinsProvider({ fetchImpl, now });
   const investigate = createInvestigateProvider({
     fetchImpl,
     now,
@@ -854,6 +856,14 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
     };
   }
 
+  async function bulletinsHandler(_req, res) {
+    try {
+      serveJson(res, 200, await bulletins.snapshot());
+    } catch {
+      serveJson(res, 200, { stories: [], feeds: null });
+    }
+  }
+
   return {
     name: 'cyber-providers',
     configureServer({ middlewares }) {
@@ -871,6 +881,9 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
       );
       middlewares.use('/api/cyber/ioda', (req, res) =>
         handler('ioda', req, res),
+      );
+      middlewares.use('/api/cyber/bulletins', (req, res) =>
+        bulletinsHandler(req, res),
       );
       middlewares.use(
         '/api/cyber/enrich/shodan/host',
@@ -929,6 +942,9 @@ export function cyberProxy({ fetchImpl = fetch, now = () => Date.now() } = {}) {
       );
       middlewares.use('/api/cyber/ioda', (req, res) =>
         handler('ioda', req, res),
+      );
+      middlewares.use('/api/cyber/bulletins', (req, res) =>
+        bulletinsHandler(req, res),
       );
       middlewares.use(
         '/api/cyber/enrich/shodan/host',

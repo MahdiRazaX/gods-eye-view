@@ -12,6 +12,7 @@ const GLYPHS = {
   shodan:
     '<g fill="#202431" stroke="white" stroke-width="1.5"><rect x="11" y="12" width="26" height="7" rx="2"/><rect x="11" y="21" width="26" height="7" rx="2"/><rect x="11" y="30" width="26" height="7" rx="2"/></g><g fill="#ffd34e"><circle cx="16" cy="15.5" r="1.4"/><circle cx="16" cy="24.5" r="1.4"/><circle cx="16" cy="33.5" r="1.4"/></g><path d="M21 15.5h11M21 24.5h11M21 33.5h11" stroke="white" stroke-width="1.5" stroke-linecap="round"/>',
   ioda: '<circle cx="24" cy="24" r="15" fill="none" stroke="white" stroke-width="2.5"/><path d="M9.5 24h12m5 0h12M24 9c5 4 7 9 7 15s-2 11-7 15c-5-4-7-9-7-15s2-11 7-15z" fill="none" stroke="white" stroke-width="1.8"/><path d="m14 35 20-22" stroke="#14242a" stroke-width="6"/><path d="m14 35 20-22" stroke="white" stroke-width="2.8" stroke-linecap="round"/>',
+  news: '<path d="M14 12h20v24H14z" fill="none" stroke="white" stroke-width="2.5"/><path d="M18 18h12M18 24h12M18 30h8" stroke="white" stroke-width="2" stroke-linecap="round"/>',
 };
 
 const cache = new Map();

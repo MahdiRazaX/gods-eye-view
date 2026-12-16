@@ -245,6 +245,17 @@ export function feedsFromCyberState(state) {
   }
   if (state?.radarWatch?.length)
     feeds.push({ source: 'Cloudflare Radar', records: state.radarWatch });
+  if (state?.stories?.length)
+    feeds.push({
+      source: 'Cyber news',
+      records: state.stories.map((story) => ({
+        id: story.id,
+        title: story.title,
+        text: `${story.title} ${story.source} ${story.place?.label || ''}`,
+        country: story.place?.level === 'country' ? story.place.name : '',
+        countryName: story.place?.label || '',
+      })),
+    });
   return feeds;
 }
 

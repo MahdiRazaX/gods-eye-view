@@ -190,6 +190,32 @@ export function createCyberSource({
     getRadarSnapshot: (options) => get('cloudflare-radar', options),
     getDshieldSnapshot: (options) => get('dshield', options),
     getKevSnapshot: (options) => get('cisa-kev', options),
+    getBulletins: async ({ signal } = {}) => {
+      const controller = new AbortController();
+      const abort = () => controller.abort(signal?.reason);
+      signal?.addEventListener('abort', abort, { once: true });
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        signal?.throwIfAborted();
+        const response = await fetchImpl('/api/cyber/bulletins', {
+          signal: controller.signal,
+          cache: 'no-store',
+          redirect: 'error',
+        });
+        if (!response.ok) return { stories: [], feeds: null };
+        const payload = await readResponseJsonCapped(
+          response,
+          512 * 1024,
+          controller.signal,
+        );
+        return payload && Array.isArray(payload.stories)
+          ? payload
+          : { stories: [], feeds: null };
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', abort);
+      }
+    },
     getKevScores: async (cveIds, { signal } = {}) => {
       const ids = (Array.isArray(cveIds) ? cveIds : [])
         .map((id) =>
